@@ -1,0 +1,58 @@
+---
+import { render } from 'astro:content';
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { articles } from '../../lib/articles';
+import { sidebarLabel } from '../../lib/sidebar.mjs';
+import { articleURL, categories, siteURL } from '../../lib/publishing.mjs';
+
+export async function getStaticPaths() {
+  const entries = await articles();
+  const home = siteURL(import.meta.env.BASE_URL);
+  const sidebar = [
+    { label: '首页', link: '/' },
+    ...categories.flatMap(category => {
+      const items = entries.filter(article => article.category === category.directory);
+      return items.length ? [{
+        label: category.title,
+        items: items.map(article => ({ label: sidebarLabel(article.entry.id), link: articleURL('/', article.slug) })),
+      }] : [];
+    }),
+  ];
+
+  return entries.map(article => ({
+    params: { slug: article.slug },
+    props: { article, sidebar, home },
+  }));
+}
+
+const { article, sidebar, home } = Astro.props;
+const { Content, headings } = await render(article.entry);
+---
+
+<StarlightPage frontmatter={{ title: article.title }} sidebar={sidebar} headings={headings}>
+  <a href={home}>← 返回首页</a>
+  <div class:list={['article-content', { 'has-page-title': article.hasTitleHeading }]}>
+    <Content />
+  </div>
+</StarlightPage>
+
+<style>
+  .has-page-title > :global(h1:first-child) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .article-content :global(table) {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .article-content :global(th),
+  .article-content :global(td) {
+    min-width: 12rem;
+  }
+</style>

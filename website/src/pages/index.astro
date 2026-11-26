@@ -1,0 +1,21 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { articles } from '../lib/articles';
+import { categories } from '../lib/publishing.mjs';
+
+const entries = await articles();
+---
+
+<StarlightPage frontmatter={{ title: "个人出海第一站", template: "splash" }}>
+  <p class="subtitle">从境外银行卡与美股投资开始</p>
+  {categories.slice(0, 2).map(category => (
+    <section class="article-list">
+      <h2>{category.title}</h2>
+      <ul>
+        {entries.filter(entry => entry.category === category.directory).map(entry => (
+          <li><a href={entry.href}>{entry.title}</a></li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</StarlightPage>
