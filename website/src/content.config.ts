@@ -11,7 +11,14 @@ const loader = glob({
 
 export const collections = {
   articles: defineCollection({
-    schema: z.object({ title: z.string().optional(), slug: z.string().optional() }).passthrough(),
+    schema: z.object({
+      title: z.string().optional(),
+      slug: z.string().optional(),
+      accountOpening: z.object({
+        highlights: z.array(z.string().min(1)).min(1).optional(),
+        requirements: z.array(z.string().min(1)).min(1),
+      }).optional(),
+    }).passthrough(),
     loader: {
       ...loader,
       async load(context) {

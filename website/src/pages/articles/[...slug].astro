@@ -1,13 +1,13 @@
 ---
 import { render } from 'astro:content';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import AccountOpeningCard from '../../components/AccountOpeningCard.astro';
 import { articles } from '../../lib/articles';
 import { sidebarLabel } from '../../lib/sidebar.mjs';
-import { articleURL, categories, siteURL } from '../../lib/publishing.mjs';
+import { articleURL, categories } from '../../lib/publishing.mjs';
 
 export async function getStaticPaths() {
   const entries = await articles();
-  const home = siteURL(import.meta.env.BASE_URL);
   const sidebar = [
     { label: '首页', link: '/' },
     ...categories.flatMap(category => {
@@ -21,22 +21,26 @@ export async function getStaticPaths() {
 
   return entries.map(article => ({
     params: { slug: article.slug },
-    props: { article, sidebar, home },
+    props: { article, sidebar },
   }));
 }
 
-const { article, sidebar, home } = Astro.props;
+const { article, sidebar } = Astro.props;
 const { Content, headings } = await render(article.entry);
 ---
 
 <StarlightPage frontmatter={{ title: article.title }} sidebar={sidebar} headings={headings}>
-  <a href={home}>← 返回首页</a>
+  {article.entry.data.accountOpening && <AccountOpeningCard {...article.entry.data.accountOpening} />}
   <div class:list={['article-content', { 'has-page-title': article.hasTitleHeading }]}>
     <Content />
   </div>
 </StarlightPage>
 
 <style>
+  .article-content {
+    --sl-text-h2: 29px;
+  }
+
   .has-page-title > :global(h1:first-child) {
     position: absolute;
     width: 1px;

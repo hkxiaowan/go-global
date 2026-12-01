@@ -39,7 +39,9 @@ npm run astro -- dev stop
 
 ## 部署
 
-- GitHub Pages 项目路径默认为 `/go-global/`。确认 Pages 对应仓库和发布来源后，可让 GitHub Actions checkout 整个仓库，在 `website/` 执行 `npm ci` 和 `npm run build`，上传 `website/dist` 作为 Pages artifact。若实际仓库名不同，设置相应的 `SITE_BASE`。
-- Cloudflare Pages 同样 checkout 整个仓库。可从仓库根执行 `npm --prefix website ci && npm --prefix website run build`，发布目录填 `website/dist`，设置 `SITE_BASE=/` 和实际的 `SITE_URL`。先用预览域名验收，再比较两端访问表现。
+- [GitHub Pages 工作流](../.github/workflows/deploy-pages.yml)配置为在每次推送到 `main` 时安装依赖、生成静态站并发布，站点路径从 Pages 配置读取。2026-11-26 本地构建通过。当前私有仓库启用 Pages 时，GitHub 返回 HTTP 422，提示账户方案不支持。工作流尚未上线。
+- Cloudflare Pages 已于 2026-11-26 上线，当前对外测试地址为 [跨境小万测试站](https://go-global-6eb.pages.dev/)。项目 `go-global` 连接私有仓库 `hkxiaowan/go-global`，生产分支为 `main`，自动部署已开启。从仓库根运行 `npm --prefix website ci && SITE_BASE=/ SITE_URL=https://go-global-6eb.pages.dev npm --prefix website run build`，发布 `website/dist`。生产首页、汇丰攻略、图片和搜索索引已通过 HTTP 验证。
+
+2026-11-26 小万确认：GitHub 仓库已转为私有，当前账户方案下暂用 Cloudflare Pages。接下来持续更新内容，在测试站核对效果；等内容准备好、决定正式发布时，再将正式域名 `xiaowan.hk` 指向新站。
 
 本地 iCloud 同步曾在 `dist/` 生成带数字后缀的冲突副本。需要核对发布包时，在 CI 的干净 checkout 构建，或用 `npm run build -- --outDir "$(mktemp -d)"` 产出到新目录。

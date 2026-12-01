@@ -1,0 +1,81 @@
+---
+interface Props {
+  highlights?: string[];
+  requirements: string[];
+}
+
+const { highlights, requirements } = Astro.props;
+---
+
+<aside class="account-opening" aria-label="开户条件">
+  {highlights ? (
+    <p class="highlights">
+      {highlights.map(highlight => <span>{highlight}</span>)}
+    </p>
+  ) : null}
+  <dl>
+    <dt>内地身份开户基本要求</dt>
+    <dd>
+      <ul>
+        {requirements.map(requirement => <li>{requirement}</li>)}
+      </ul>
+    </dd>
+  </dl>
+</aside>
+
+<style>
+  .account-opening {
+    padding: clamp(1rem, 3vw, 1.5rem);
+    border: 1px solid var(--sl-color-accent);
+    border-inline-start-width: 4px;
+    border-radius: 0.75rem;
+    background: color-mix(in srgb, var(--sl-color-accent) 9%, var(--sl-color-bg));
+  }
+
+  p, dl, dd, ul {
+    margin: 0;
+  }
+
+  .highlights + dl {
+    margin-block-start: 0.85rem;
+    padding-block-start: 0.85rem;
+    border-block-start: 1px solid var(--sl-color-gray-5);
+  }
+
+  dt {
+    color: var(--sl-color-accent-high);
+    font-weight: 700;
+    font-size: var(--sl-text-sm);
+  }
+
+  dd {
+    margin-block-start: 0.25rem;
+    color: var(--sl-color-white);
+  }
+
+  .highlights {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.65rem;
+    width: fit-content;
+    padding: 0.5rem 0.8rem;
+    border-radius: 0.45rem;
+    background: var(--sl-color-accent-high);
+    color: var(--sl-color-bg);
+    font-weight: 750;
+    line-height: 1.5;
+  }
+
+  .highlights span + span {
+    border-inline-start: 1px solid currentColor;
+    padding-inline-start: 0.65rem;
+  }
+
+  ul {
+    padding-inline-start: 1.25rem;
+  }
+
+  li + li {
+    margin-block-start: 0.25rem;
+  }
+</style>

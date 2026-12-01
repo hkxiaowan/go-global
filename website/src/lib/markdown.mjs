@@ -40,7 +40,7 @@ export function markdownLinks(base) {
   return ({ fileURL, data }) => {
     if (!fileURL) return;
     const source = relative(repository, fileURLToPath(fileURL));
-    if (!isPublic(source, data.astro.frontmatter) || !isRepositoryFile(source)) {
+    if ((source !== 'README.md' && !isPublic(source, data.astro.frontmatter)) || !isRepositoryFile(source)) {
       return { name: 'exclude-private-content', before(root, ctx) { ctx.setField(root, 'children', []); } };
     }
     let articles;
