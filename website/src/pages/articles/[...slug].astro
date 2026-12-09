@@ -3,21 +3,11 @@ import { render } from 'astro:content';
 import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
 import AccountOpeningCard from '../../components/AccountOpeningCard.astro';
 import { articles } from '../../lib/articles';
-import { sidebarLabel } from '../../lib/sidebar.mjs';
-import { articleURL, categories } from '../../lib/publishing.mjs';
+import { documentSidebar } from '../../lib/document-sidebar';
 
 export async function getStaticPaths() {
   const entries = await articles();
-  const sidebar = [
-    { label: '首页', link: '/' },
-    ...categories.flatMap(category => {
-      const items = entries.filter(article => article.category === category.directory);
-      return items.length ? [{
-        label: category.title,
-        items: items.map(article => ({ label: sidebarLabel(article.entry.id), link: articleURL('/', article.slug) })),
-      }] : [];
-    }),
-  ];
+  const sidebar = documentSidebar(entries);
 
   return entries.map(article => ({
     params: { slug: article.slug },

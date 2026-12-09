@@ -1,0 +1,103 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { documentSidebar } from '../../lib/document-sidebar';
+import { articles } from '../../lib/articles';
+import { topics } from '../../lib/topics';
+import { siteURL } from '../../lib/publishing.mjs';
+
+export async function getStaticPaths() {
+  const entries = await articles();
+  const sidebar = documentSidebar(entries);
+  return topics.map(topic => ({
+    params: { topic: topic.slug },
+    props: { topic, sidebar, entries: entries.filter(article => article.category === topic.directory) },
+  }));
+}
+
+const { topic, sidebar, entries } = Astro.props;
+const home = siteURL(import.meta.env.BASE_URL);
+const isBanking = topic.slug === 'banking';
+const regions = [
+  { title: '香港', match: /香港/ },
+  { title: '新加坡', match: /新加坡/ },
+  { title: '澳门', match: /澳门/ },
+  { title: '美国', match: /美国/ },
+];
+const groups = [
+  ...regions.map(({ title, match }) => ({
+    title,
+    articles: entries.filter(article => match.test(article.entry.id)),
+  })),
+  {
+    title: '其他地区',
+    articles: entries.filter(article => !regions.some(({ match }) => match.test(article.entry.id))),
+  },
+].filter(group => group.articles.length);
+---
+
+<StarlightPage frontmatter={{ title: topic.title, description: topic.summary, template: isBanking ? 'doc' : 'splash' }} sidebar={isBanking ? sidebar : undefined}>
+  <div class="topic-content">
+    {isBanking ? (
+      <>
+        <p class="lead">先想清楚你需要账户做什么，再按地区找开户攻略。</p>
+
+        <h2>境外银行账户能做什么？</h2>
+        <ul>
+          <li><strong>跨境消费与订阅</strong>。用于境外消费、网购或数字服务订阅，具体看银行卡和商户支持哪些付款方式。</li>
+          <li><strong>接收境外收入</strong>。例如海外工资、自由职业报酬或平台收入，先核对付款方支持的账户地区与币种。</li>
+          <li><strong>处理境外投资与保险的资金往来</strong>。例如为券商账户出入金或收付保费，先确认机构接受的银行账户及资金用途要求。</li>
+        </ul>
+
+        <h2>开户前先确认这三件事</h2>
+        <ol>
+          <li><strong>你能否申请。</strong>核对银行接受的身份证件和居住地、是否需要本人到场，以及需要准备的地址或资金来源证明。</li>
+          <li><strong>开了以后是否好用。</strong>看常用币种、最低余额、账户管理费、汇款费用，以及付款方或券商是否接受该账户。</li>
+          <li><strong>资金往来有什么要求。</strong>核对实际汇款用途、证明材料，以及适用的税务申报要求。可先读<a href={topics.find(item => item.slug === 'transfers')?.href}>跨境汇款</a>和<a href={topics.find(item => item.slug === 'compliance')?.href}>跨境合规</a>专题。</li>
+        </ol>
+        <p class="bank-note">开户条件、资料及费用以银行最新说明和实际审核为准。</p>
+
+        <h2>按地区查开户攻略</h2>
+        <div class="region-list">
+          {groups.map(group => (
+            <section class="region">
+              <h3>{group.title}</h3>
+              <ul>
+                {group.articles.map(article => <li><a href={article.href}>{article.title}</a></li>)}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </>
+    ) : (
+      <>
+        <p>{topic.summary}</p>
+        <h2>专题文章</h2>
+        <ul>
+          {entries.map(article => <li><a href={article.href}>{article.title}</a></li>)}
+        </ul>
+      </>
+    )}
+    <p><a href={home}>返回首页</a> · <a href={siteURL(import.meta.env.BASE_URL, 'guide/')}>阅读完整入门指南</a></p>
+  </div>
+</StarlightPage>
+
+<style>
+  .topic-content { max-width: 52rem; margin-inline: auto; }
+  .lead { font-size: 1.125rem; }
+  .bank-note { color: var(--sl-color-gray-3); font-size: .9rem; }
+  .region-list { border-top: 1px solid var(--sl-color-gray-5); }
+  .region {
+    display: grid;
+    grid-template-columns: 8rem minmax(0, 1fr);
+    gap: .5rem 1rem;
+    padding-block: 1rem;
+    border-bottom: 1px solid var(--sl-color-gray-5);
+    margin-block: 0;
+  }
+  .region h3, .region ul { margin-block: 0; }
+  .region ul { padding-inline-start: 1.25rem; }
+
+  @media (max-width: 40rem) {
+    .region { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

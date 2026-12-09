@@ -1,0 +1,95 @@
+---
+import DefaultSidebar from '@astrojs/starlight/components/Sidebar.astro';
+import SidebarPersister from '@astrojs/starlight/components/SidebarPersister.astro';
+import SidebarRestorePoint from '@astrojs/starlight/components/SidebarRestorePoint.astro';
+import SidebarSublist from '@astrojs/starlight/components/SidebarSublist.astro';
+import { Icon } from '@astrojs/starlight/components';
+import MobileMenuFooter from 'virtual:starlight/components/MobileMenuFooter';
+import { bankingOverviewPath } from '../lib/document-sidebar';
+import { siteURL } from '../lib/publishing.mjs';
+
+const { sidebar } = Astro.locals.starlightRoute;
+const overviewHref = siteURL(import.meta.env.BASE_URL, bankingOverviewPath.slice(1));
+const bankIndex = sidebar.findIndex(entry =>
+  entry.type === 'group' && entry.entries.some(item => item.type === 'link' && item.href === overviewHref)
+);
+const bank = sidebar[bankIndex];
+const overview = bank?.type === 'group'
+  ? bank.entries.find(item => item.type === 'link' && item.href === overviewHref)
+  : undefined;
+---
+
+{bank?.type === 'group' && overview?.type === 'link' ? (
+  <>
+    <SidebarPersister>
+      <SidebarSublist sublist={sidebar.slice(0, bankIndex)} />
+      <div class="bank-group">
+        <a class="bank-overview" href={overview.href} aria-current={overview.isCurrent ? 'page' : undefined}>
+          {bank.label}
+        </a>
+        <details open={!bank.collapsed || bank.entries.some(item => item.type === 'link' && item.isCurrent)}>
+          <summary aria-label="展开或收起境外银行账户攻略">
+            <Icon name="right-caret" class="caret" size="1.25rem" />
+          </summary>
+          <SidebarRestorePoint />
+          <SidebarSublist sublist={bank.entries.filter(item => item !== overview)} nested />
+        </details>
+      </div>
+      <SidebarSublist sublist={sidebar.slice(bankIndex + 1)} />
+    </SidebarPersister>
+    <div class="md:sl-hidden"><MobileMenuFooter /></div>
+  </>
+) : <DefaultSidebar />}
+
+<style>
+  .bank-group {
+    position: relative;
+    margin-block: .75rem;
+  }
+
+  .bank-overview {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inset-inline-end: 3rem;
+    display: flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: .5rem;
+    border-radius: .25rem;
+    color: var(--sl-color-white);
+    font-size: var(--sl-text-lg);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .bank-overview:hover { text-decoration: underline; }
+  .bank-overview[aria-current='page'] {
+    color: var(--sl-color-text-invert);
+    background: var(--sl-color-text-accent);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-inline-start: auto;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker { display: none; }
+  details[open] > summary .caret { transform: rotate(90deg); }
+  details > :global(ul) > :global(li) {
+    margin-inline-start: .5rem;
+    border-inline-start: 1px solid var(--sl-color-hairline-light);
+    padding-inline-start: .5rem;
+  }
+
+  @media (min-width: 50rem) {
+    .bank-group { margin-block: .5rem; }
+    .bank-overview { font-size: var(--sl-text-base); }
+  }
+</style>

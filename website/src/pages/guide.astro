@@ -1,0 +1,15 @@
+---
+import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
+import { Content, getHeadings } from '../../../README.md';
+
+const title = getHeadings().find(heading => heading.depth === 1)?.text ?? '个人出海第一站';
+---
+
+<StarlightPage frontmatter={{ title, template: 'splash' }}>
+  <div class="home-content"><Content /></div>
+</StarlightPage>
+
+<style>
+  .home-content :global(h1:first-child) { display: none; }
+  .home-content { max-width: 52rem; margin-inline: auto; }
+</style>

@@ -11,6 +11,7 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [starlight({
     title: '跨境小万',
+    components: { Sidebar: './src/components/DocumentSidebar.astro' },
     defaultLocale: 'root',
     locales: { root: { label: '简体中文', lang: 'zh-CN' } },
   })],
