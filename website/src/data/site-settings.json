@@ -1,0 +1,50 @@
+{
+  "brand": "跨境小万",
+  "authorName": "小万",
+  "tagline": "境外银行卡与美股券商开户指南",
+  "description": "跨境小万整理境外银行与港美股券商开户攻略，提供办理方式、所需材料和费用对比，以及跨境汇款、外汇管理与 CRS 专题。",
+  "lastVerified": "2026-12-11",
+  "lastVerifiedLabel": "2026年12月实测整理",
+  "logoUrl": "brand/logo.png",
+  "faviconUrl": "brand/favicon.png",
+  "ogImageUrl": "",
+  "wechatId": "hkxiaowan",
+  "wechatQrUrl": "brand/wechat-qr.webp",
+  "wechatChecklist": [
+    "对应银行与券商最新开户门槛与避坑要点",
+    "赴港/远程开户所需材料核对清单",
+    "免费 1 对 1 初步评估与开户顺序建议"
+  ],
+  "navItems": [
+    {
+      "label": "银行攻略",
+      "href": "topics/banking/",
+      "navKey": "banking"
+    },
+    {
+      "label": "券商对比",
+      "href": "topics/brokers/",
+      "navKey": "brokers"
+    },
+    {
+      "label": "跨境汇款",
+      "href": "topics/transfers/",
+      "navKey": "transfers"
+    },
+    {
+      "label": "跨境合规",
+      "href": "topics/compliance/",
+      "navKey": "compliance"
+    },
+    {
+      "label": "出海工具",
+      "href": "topics/tools/",
+      "navKey": "tools"
+    }
+  ],
+  "footerDisclaimer": "免责声明：本站（xiaowan.hk）为个人实测经验与公开资料整理平台，不构成任何投资建议，亦非持牌金融机构或有偿代办中介。所有开户流程与资金往来均直接于各持牌银行或受监管券商官方平台完成，具体门槛、费率与审核标准以机构最新官方说明为准。",
+  "copyright": "© 2026 xiaowan.hk · 跨境小万. All rights reserved.",
+  "showVideoSection": false,
+  "gaMeasurementId": "",
+  "googleSiteVerification": ""
+}

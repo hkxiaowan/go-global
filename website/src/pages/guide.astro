@@ -1,15 +1,96 @@
 ---
-import StarlightPage from '@astrojs/starlight/components/StarlightPage.astro';
-import { Content, getHeadings } from '../../../README.md';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import SiteSidebar from '../components/SiteSidebar.astro';
+import { Content, getHeadings, frontmatter } from '../../../README.md';
+import { articles } from '../lib/articles';
+import { getFileLastModified } from '../lib/git-dates';
+import { topics } from '../lib/topics';
+import { siteURL } from '../lib/publishing.mjs';
+import { siteMeta } from '../data/site-data';
 
-const title = getHeadings().find(heading => heading.depth === 1)?.text ?? '个人出海第一站';
+const allEntries = await articles();
+const headings = getHeadings();
+const title = headings.find(h => h.depth === 1)?.text ?? '个人出海第一站';
+const tocHeadings = headings.filter(h => h.depth === 2 || h.depth === 3);
+const base = import.meta.env.BASE_URL;
+const homeHref = siteURL(base);
+const guideHref = siteURL(base, 'guide/');
+const authorName = siteMeta.authorName?.trim() || '小万';
+const lastModified = getFileLastModified('README.md');
+
+const bankLinks = allEntries
+  .filter(a => a.category === topics[0].directory)
+  .map(a => ({ label: a.title, href: a.href }));
+const brokerLinks = allEntries
+  .filter(a => a.category === topics[1].directory)
+  .map(a => ({ label: a.title, href: a.href }));
 ---
 
-<StarlightPage frontmatter={{ title, template: 'splash' }}>
-  <div class="home-content"><Content /></div>
-</StarlightPage>
+<SiteLayout
+  title={frontmatter.seoTitle || `${title} — ${siteMeta.brand}`}
+  description={frontmatter.description || siteMeta.description}
+  activeNav="guide"
+  bankLinks={bankLinks}
+  brokerLinks={brokerLinks}
+>
+  <div class:list={['container doc-shell', { 'has-toc': tocHeadings.length > 0 }]}>
+    <SiteSidebar entries={allEntries} currentPath={guideHref} />
 
-<style>
-  .home-content :global(h1:first-child) { display: none; }
-  .home-content { max-width: 52rem; margin-inline: auto; }
-</style>
+    <article class="doc-main">
+      <nav class="breadcrumb" aria-label="面包屑导航">
+        <a href={homeHref}>首页</a>
+        <span aria-hidden="true">/</span>
+        <span class="breadcrumb-current" aria-current="page">完整入门导读</span>
+      </nav>
+
+      <header class="doc-header">
+        <h1 class="doc-title">{title}</h1>
+        <div class="doc-meta-row tabular-nums">
+          <span>作者：{authorName}</span>
+          <span aria-hidden="true">·</span>
+          <span>更新于 <time datetime={lastModified.iso}>{lastModified.date}</time></span>
+        </div>
+      </header>
+
+      {tocHeadings.length > 0 && (
+        <details class="mobile-toc">
+          <summary>本页目录（{tocHeadings.length}）</summary>
+          <ul class="toc-list">
+            {tocHeadings.map(heading => (
+              <li>
+                <a
+                  class:list={['toc-link', { 'depth-3': heading.depth === 3 }]}
+                  href={`#${heading.slug}`}
+                >
+                  {heading.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+
+      <div class="prose">
+        <Content />
+      </div>
+    </article>
+
+    {tocHeadings.length > 0 && (
+      <aside class="doc-toc" aria-label="本页目录">
+        <p class="toc-title">本页目录</p>
+        <ul class="toc-list">
+          {tocHeadings.map(heading => (
+            <li>
+              <a
+                class:list={['toc-link', { 'depth-3': heading.depth === 3 }]}
+                href={`#${heading.slug}`}
+              >
+                {heading.text}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    )}
+  </div>
+</SiteLayout>

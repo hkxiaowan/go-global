@@ -7,75 +7,79 @@ interface Props {
 const { highlights, requirements } = Astro.props;
 ---
 
-<aside class="account-opening" aria-label="开户条件">
-  {highlights ? (
-    <p class="highlights">
-      {highlights.map(highlight => <span>{highlight}</span>)}
-    </p>
-  ) : null}
-  <dl>
-    <dt>内地身份开户基本要求</dt>
-    <dd>
+<aside class="opening-card" aria-label="开户条件速览">
+  <div class="opening-head">
+    <span class="opening-label">开户要点速览</span>
+    {highlights && highlights.length > 0 && (
+      <div class="opening-tags">
+        {highlights.map(item => (
+          <span class="badge badge-accent">{item.trim()}</span>
+        ))}
+      </div>
+    )}
+  </div>
+  {requirements.length > 0 && (
+    <div class="opening-body">
+      <p class="opening-subtitle">内地身份开户基本要求</p>
       <ul>
-        {requirements.map(requirement => <li>{requirement}</li>)}
+        {requirements.map(req => <li>{req}</li>)}
       </ul>
-    </dd>
-  </dl>
+    </div>
+  )}
 </aside>
 
 <style>
-  .account-opening {
-    padding: clamp(1rem, 3vw, 1.5rem);
-    border: 1px solid var(--sl-color-accent);
-    border-inline-start-width: 4px;
-    border-radius: 0.75rem;
-    background: color-mix(in srgb, var(--sl-color-accent) 9%, var(--sl-color-bg));
+  .opening-card {
+    margin-bottom: 2rem;
+    padding: 1.25rem 1.4rem;
+    border-radius: 0.875rem;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
   }
 
-  p, dl, dd, ul {
-    margin: 0;
-  }
-
-  .highlights + dl {
-    margin-block-start: 0.85rem;
-    padding-block-start: 0.85rem;
-    border-block-start: 1px solid var(--sl-color-gray-5);
-  }
-
-  dt {
-    color: var(--sl-color-accent-high);
-    font-weight: 700;
-    font-size: var(--sl-text-sm);
-  }
-
-  dd {
-    margin-block-start: 0.25rem;
-    color: var(--sl-color-white);
-  }
-
-  .highlights {
+  .opening-head {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 0.65rem;
-    width: fit-content;
-    padding: 0.5rem 0.8rem;
-    border-radius: 0.45rem;
-    background: var(--sl-color-accent-high);
-    color: var(--sl-color-bg);
-    font-weight: 750;
-    line-height: 1.5;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem 1rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--border-subtle);
   }
 
-  .highlights span + span {
-    border-inline-start: 1px solid currentColor;
-    padding-inline-start: 0.65rem;
+  .opening-label {
+    font-size: 0.78rem;
+    font-weight: 650;
+    letter-spacing: 0.04em;
+    color: var(--text);
+  }
+
+  .opening-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .opening-body {
+    margin-top: 0.9rem;
+  }
+
+  .opening-subtitle {
+    margin: 0 0 0.45rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-muted);
   }
 
   ul {
-    padding-inline-start: 1.25rem;
+    margin: 0;
+    padding-left: 1.2rem;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: var(--text-secondary);
   }
 
   li + li {
-    margin-block-start: 0.25rem;
+    margin-top: 0.3rem;
   }
 </style>

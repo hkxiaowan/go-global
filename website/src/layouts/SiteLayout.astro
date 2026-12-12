@@ -1,0 +1,594 @@
+---
+import '../styles/site.css';
+import { siteURL } from '../lib/publishing.mjs';
+import { siteMeta } from '../data/site-data';
+
+interface FooterLink {
+  label: string;
+  href: string;
+}
+
+interface Props {
+  title: string;
+  description?: string;
+  activeNav?: 'home' | 'banking' | 'brokers' | 'transfers' | 'compliance' | 'tools' | 'guide';
+  ogType?: 'website' | 'article';
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+  bankLinks?: FooterLink[];
+  brokerLinks?: FooterLink[];
+}
+
+const {
+  title,
+  description = siteMeta.description,
+  activeNav,
+  ogType = 'website',
+  jsonLd,
+  bankLinks = [],
+  brokerLinks = [],
+} = Astro.props;
+
+const base = import.meta.env.BASE_URL;
+const homeHref = siteURL(base);
+const bankingHref = siteURL(base, 'topics/banking/');
+const brokersHref = siteURL(base, 'topics/brokers/');
+const transfersHref = siteURL(base, 'topics/transfers/');
+const complianceHref = siteURL(base, 'topics/compliance/');
+const guideHref = siteURL(base, 'guide/');
+const isHome = activeNav === 'home';
+
+function resolveNavHref(raw: string): string {
+  if (/^https?:\/\//i.test(raw)) return raw;
+  if (raw.startsWith('#')) return isHome ? raw : `${homeHref}${raw}`;
+  return siteURL(base, raw.replace(/^\/+/, ''));
+}
+
+function resolvePublicAsset(raw: string): string {
+  if (!raw) return '';
+  if (/^https?:\/\//i.test(raw)) return raw;
+  return siteURL(base, raw.replace(/^\/+/, ''));
+}
+
+const logoSrc = resolvePublicAsset(siteMeta.logoUrl);
+const faviconSrc = resolvePublicAsset(siteMeta.faviconUrl || 'favicon.svg');
+const ogImageSrc = resolvePublicAsset(siteMeta.ogImageUrl || siteMeta.logoUrl);
+const qrSrc = resolvePublicAsset(siteMeta.wechatQrUrl);
+const siteOrigin = Astro.site ? Astro.site.origin : 'https://xiaowan.hk';
+const canonicalUrl = new URL(isHome ? homeHref : Astro.url.pathname, siteOrigin).toString();
+const measurement = siteMeta.gaMeasurementId?.trim() || '';
+const verification = siteMeta.googleSiteVerification?.trim() || '';
+const noIndex = Astro.url.pathname.includes('/preview-pages/') || Astro.url.pathname.endsWith('/404/');
+const analytics = import.meta.env.PROD && !noIndex && /^G-[A-Z0-9]{4,32}$/.test(measurement);
+const absoluteOgImage = ogImageSrc ? new URL(ogImageSrc, siteOrigin).toString() : '';
+const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const checklist = siteMeta.wechatChecklist.length
+  ? siteMeta.wechatChecklist
+  : [
+      '对应银行与券商最新开户门槛与避坑要点',
+      '赴港/远程开户所需材料核对清单',
+      '免费 1 对 1 初步评估与开户顺序建议',
+    ];
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {noIndex && <meta name="robots" content="noindex,follow" />}
+    {/^[A-Za-z0-9_-]{8,256}$/.test(verification) && <meta name="google-site-verification" content={verification} />}
+    {analytics && (
+      <script is:inline data-ga-id={measurement}>
+        (() => {
+          const id = document.currentScript.dataset.gaId;
+          if (!id || ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)) return;
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () { window.dataLayer.push(arguments); };
+          window.gtag('js', new Date());
+          window.gtag('config', id);
+          const tag = document.createElement('script');
+          tag.async = true;
+          tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
+          document.head.appendChild(tag);
+        })();
+      </script>
+    )}
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={siteMeta.brand} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content="zh_CN" />
+    {absoluteOgImage && <meta property="og:image" content={absoluteOgImage} />}
+    <link rel="icon" href={faviconSrc} />
+    {jsonLdList.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />
+    ))}
+    <script is:inline>
+      (function () {
+        try {
+          const saved = localStorage.getItem('xiaowan-theme');
+          if (saved === 'dark') {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class:list={{ "home-site": isHome }}>
+    <a class="sr-only" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a href={homeHref} class="brand-link">
+          {logoSrc ? (
+            <img src={logoSrc} alt={siteMeta.brand} width="28" height="28" style="width: 28px; height: 28px; border-radius: 7px; object-fit: cover;" />
+          ) : (
+            <span class="brand-mark" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                <path d="M3 17.5h7"></path>
+              </svg>
+            </span>
+          )}
+          <span class="brand-name">{siteMeta.brand}</span>
+        </a>
+
+        <nav class="desktop-nav" aria-label="主导航">
+          {siteMeta.navItems.map((item) => (
+            <a
+              href={resolveNavHref(item.href)}
+              aria-current={item.navKey && activeNav === item.navKey ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          ))}
+        </nav>
+
+        <div class="header-actions">
+          <button
+            type="button"
+            class="icon-btn"
+            data-theme-toggle
+            aria-label="切换深浅色模式"
+            title="切换深浅色模式"
+          >
+            <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2"></path><path d="M12 20v2"></path>
+              <path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path>
+              <path d="M2 12h2"></path><path d="M20 12h2"></path>
+              <path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path>
+            </svg>
+            <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-primary btn-md header-cta"
+            data-open-wechat="1对1 开户咨询与材料清单"
+          >
+            1对1开户咨询
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn mobile-menu-btn"
+            data-mobile-menu-toggle
+            aria-expanded="false"
+            aria-controls="mobileMenu"
+            aria-label="打开导航菜单"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" x2="20" y1="7" y2="7"></line>
+              <line x1="4" x2="20" y1="12" y2="12"></line>
+              <line x1="4" x2="20" y1="17" y2="17"></line>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div id="mobileMenu" class="mobile-menu" hidden>
+        <div class="mobile-menu-inner">
+          {siteMeta.navItems.map((item) => (
+            <a href={resolveNavHref(item.href)} data-close-mobile>{item.label}</a>
+          ))}
+          <a href={guideHref} data-close-mobile>完整入门指南</a>
+          <button
+            type="button"
+            class="btn btn-primary btn-md mobile-menu-cta"
+            data-open-wechat="1对1 开户咨询与材料清单"
+            data-close-mobile
+          >
+            1对1开户咨询
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container">
+        <div class="footer-grid">
+          <div class="footer-brand-col">
+            <a href={homeHref} class="brand-link">
+              {logoSrc ? (
+                <img src={logoSrc} alt={siteMeta.brand} width="24" height="24" style="width: 24px; height: 24px; border-radius: 6px; object-fit: cover;" />
+              ) : (
+                <span class="brand-mark" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+                    <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+                    <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+                    <path d="M3 17.5h7"></path>
+                  </svg>
+                </span>
+              )}
+              <span class="brand-name">{siteMeta.brand}</span>
+            </a>
+            <p class="footer-desc">
+              {siteMeta.authorName} · {siteMeta.tagline}
+            </p>
+          </div>
+
+          <div class="footer-col">
+            <h3>银行攻略</h3>
+            <ul class="footer-links">
+              {bankLinks.length ? (
+                bankLinks.slice(0, 5).map(item => (
+                  <li><a href={item.href}>{item.label}</a></li>
+                ))
+              ) : (
+                <li><a href={bankingHref}>查看全部银行攻略</a></li>
+              )}
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h3>券商评测</h3>
+            <ul class="footer-links">
+              {brokerLinks.length ? (
+                brokerLinks.slice(0, 5).map(item => (
+                  <li><a href={item.href}>{item.label}</a></li>
+                ))
+              ) : (
+                <li><a href={brokersHref}>查看全部券商评测</a></li>
+              )}
+            </ul>
+          </div>
+
+          <div class="footer-col">
+            <h3>汇款与站点</h3>
+            <ul class="footer-links">
+              <li><a href={transfersHref}>跨境汇款攻略</a></li>
+              <li><a href={complianceHref}>跨境合规与 CRS</a></li>
+              <li><a href={guideHref}>完整入门导读</a></li>
+              <li><a href={resolveNavHref('#faq')}>常见问题 FAQ</a></li>
+              <li>
+                <button type="button" data-open-wechat="1对1 开户咨询与材料清单">
+                  联系小万咨询
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="footer-disclaimer">
+          <p>{siteMeta.footerDisclaimer}</p>
+          <p class="tabular-nums">{siteMeta.copyright}</p>
+        </div>
+      </div>
+    </footer>
+
+    <div class="mobile-dock" role="region" aria-label="快捷入口">
+      {isHome ? (
+        <button type="button" class="btn btn-secondary btn-sm" data-open-quiz>
+          按条件选机构
+        </button>
+      ) : (
+        <a href={brokersHref} class="btn btn-secondary btn-sm">
+          券商对比
+        </a>
+      )}
+      <button
+        type="button"
+        class="btn btn-primary btn-sm"
+        data-open-wechat="2026 开户材料自测清单"
+      >
+        问小万 · 领清单
+      </button>
+    </div>
+
+    <div id="wechatModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="wechatModalTitle" hidden>
+      <div class="modal-card">
+        <div class="modal-head">
+          <div>
+            <span class="modal-kicker">免费答疑 · 不代办不推销</span>
+            <h3 id="wechatModalTitle" class="modal-title">1对1 开户咨询与材料清单</h3>
+          </div>
+          <button type="button" class="icon-btn" data-close-wechat aria-label="关闭弹窗">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>
+            </svg>
+          </button>
+        </div>
+
+        <ul class="modal-checklist">
+          {checklist.map((line) => (
+            <li>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+              <span>{line}</span>
+            </li>
+          ))}
+        </ul>
+
+        <div class="qr-box">
+          <div class="qr-frame">
+            {qrSrc ? (
+              <img src={qrSrc} alt="微信二维码" width="144" height="144" style="width: 144px; height: 144px; object-fit: contain; display: block;" />
+            ) : (
+              <svg width="136" height="136" viewBox="0 0 100 100" fill="currentColor" aria-label="微信二维码占位图">
+                <rect x="6" y="6" width="24" height="24" rx="3" fill="none" stroke="currentColor" stroke-width="4"></rect>
+                <rect x="13" y="13" width="10" height="10" rx="1"></rect>
+                <rect x="70" y="6" width="24" height="24" rx="3" fill="none" stroke="currentColor" stroke-width="4"></rect>
+                <rect x="77" y="13" width="10" height="10" rx="1"></rect>
+                <rect x="6" y="70" width="24" height="24" rx="3" fill="none" stroke="currentColor" stroke-width="4"></rect>
+                <rect x="13" y="77" width="10" height="10" rx="1"></rect>
+                <rect x="38" y="8" width="6" height="6"></rect><rect x="50" y="8" width="6" height="6"></rect><rect x="58" y="14" width="6" height="6"></rect>
+                <rect x="38" y="20" width="6" height="6"></rect><rect x="46" y="24" width="8" height="6"></rect>
+                <rect x="8" y="38" width="6" height="6"></rect><rect x="20" y="38" width="10" height="6"></rect><rect x="14" y="48" width="6" height="10"></rect>
+                <rect x="38" y="38" width="24" height="24" rx="4" fill="none" stroke="currentColor" stroke-width="3"></rect>
+                <rect x="45" y="45" width="10" height="10" rx="1.5"></rect>
+                <rect x="70" y="38" width="6" height="10"></rect><rect x="82" y="38" width="10" height="6"></rect><rect x="76" y="52" width="12" height="6"></rect>
+                <rect x="38" y="70" width="8" height="6"></rect><rect x="52" y="70" width="6" height="12"></rect><rect x="38" y="82" width="6" height="10"></rect>
+                <rect x="64" y="70" width="12" height="6"></rect><rect x="82" y="70" width="10" height="10"></rect><rect x="68" y="84" width="10" height="8"></rect><rect x="84" y="86" width="8" height="6"></rect>
+              </svg>
+            )}
+          </div>
+          <span class="qr-caption">{qrSrc ? '微信扫一扫添加咨询' : '示意二维码 · 可在工作台「站点设置」上传真实微信二维码'}</span>
+        </div>
+
+        <div class="wechat-copy-bar">
+          <div>
+            <span style="color: var(--text-muted);">微信号：</span>
+            <span id="wechatIdText" class="wechat-id">{siteMeta.wechatId}</span>
+          </div>
+          <button type="button" id="copyWechatBtn" class="btn btn-primary btn-sm">
+            复制微信号
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="imageLightbox" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="图片放大预览" hidden>
+      <div class="lightbox-card">
+        <img id="lightboxImg" alt="" />
+        <div id="lightboxCaption" class="lightbox-caption"></div>
+      </div>
+    </div>
+
+    <button
+      id="backToTop"
+      type="button"
+      class="back-to-top"
+      aria-label="回到顶部"
+      title="回到顶部"
+      hidden
+    >
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m18 15-6-6-6 6" />
+      </svg>
+    </button>
+
+    <div id="siteToast" class="toast" role="status" aria-live="polite"></div>
+
+    <script is:inline>
+      (function () {
+        const html = document.documentElement;
+        const mobileMenu = document.getElementById('mobileMenu');
+        const mobileBtn = document.querySelector('[data-mobile-menu-toggle]');
+        const wechatModal = document.getElementById('wechatModal');
+        const wechatTitle = document.getElementById('wechatModalTitle');
+        const copyBtn = document.getElementById('copyWechatBtn');
+        const wechatIdEl = document.getElementById('wechatIdText');
+        const lightbox = document.getElementById('imageLightbox');
+        const lightboxImg = document.getElementById('lightboxImg');
+        const lightboxCaption = document.getElementById('lightboxCaption');
+        const toastEl = document.getElementById('siteToast');
+        let toastTimer = null;
+
+        function showToast(message) {
+          if (!toastEl) return;
+          toastEl.textContent = message;
+          toastEl.classList.add('is-visible');
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 2400);
+        }
+        window.__xiaowanToast = showToast;
+
+        document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const isDark = html.classList.toggle('dark');
+            try {
+              localStorage.setItem('xiaowan-theme', isDark ? 'dark' : 'light');
+            } catch (e) {}
+          });
+        });
+
+        function closeMobileMenu() {
+          if (!mobileMenu || !mobileBtn) return;
+          mobileMenu.hidden = true;
+          mobileBtn.setAttribute('aria-expanded', 'false');
+        }
+
+        if (mobileBtn && mobileMenu) {
+          mobileBtn.addEventListener('click', () => {
+            const nextHidden = !mobileMenu.hidden;
+            mobileMenu.hidden = nextHidden;
+            mobileBtn.setAttribute('aria-expanded', String(!nextHidden));
+          });
+        }
+
+        document.querySelectorAll('[data-close-mobile]').forEach((el) => {
+          el.addEventListener('click', closeMobileMenu);
+        });
+
+        function openWechatModal(title) {
+          if (!wechatModal) return;
+          if (wechatTitle) wechatTitle.textContent = title || '1对1 开户咨询与材料清单';
+          if (copyBtn) {
+            copyBtn.textContent = '复制微信号';
+            copyBtn.style.background = '';
+            copyBtn.style.color = '';
+          }
+          wechatModal.hidden = false;
+          document.body.classList.add('modal-open');
+        }
+
+        function closeWechatModal() {
+          if (!wechatModal) return;
+          wechatModal.hidden = true;
+          document.body.classList.remove('modal-open');
+        }
+
+        window.__openWechatModal = openWechatModal;
+
+        document.addEventListener('click', (event) => {
+          const target = event.target instanceof Element ? event.target : null;
+          if (!target) return;
+
+          const wechatLink = target.closest('a[href="#wechat"]');
+          if (wechatLink) {
+            event.preventDefault();
+            openWechatModal(wechatLink.textContent ? wechatLink.textContent.trim() : '1对1 开户咨询与材料清单');
+            return;
+          }
+
+          const openTrigger = target.closest('[data-open-wechat]');
+          if (openTrigger) {
+            openWechatModal(openTrigger.getAttribute('data-open-wechat'));
+            return;
+          }
+
+          if (target.closest('[data-close-wechat]') || target === wechatModal) {
+            closeWechatModal();
+            return;
+          }
+
+          if (target === lightbox || target.closest('#imageLightbox')) {
+            if (lightbox && !lightbox.hidden) {
+              lightbox.hidden = true;
+              document.body.classList.remove('modal-open');
+            }
+            return;
+          }
+
+          const proseImg = target.closest('.prose img');
+          if (proseImg && lightbox && lightboxImg) {
+            lightboxImg.src = proseImg.currentSrc || proseImg.getAttribute('src') || '';
+            lightboxImg.alt = proseImg.getAttribute('alt') || '';
+            if (lightboxCaption) {
+              lightboxCaption.textContent = proseImg.getAttribute('alt') || '点击任意位置关闭';
+            }
+            lightbox.hidden = false;
+            document.body.classList.add('modal-open');
+          }
+        });
+
+        if (copyBtn && wechatIdEl) {
+          copyBtn.addEventListener('click', async () => {
+            const text = wechatIdEl.textContent.trim();
+            let ok = false;
+            try {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(text);
+                ok = true;
+              }
+            } catch (e) {}
+            if (!ok) {
+              try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.left = '-9999px';
+                document.body.appendChild(ta);
+                ta.select();
+                ok = document.execCommand('copy');
+                document.body.removeChild(ta);
+              } catch (e) {}
+            }
+            if (ok) {
+              copyBtn.textContent = '已复制';
+              copyBtn.style.background = '#059669';
+              copyBtn.style.color = '#ffffff';
+              showToast('微信号已复制：' + text);
+            } else {
+              showToast('请手动复制微信号：' + text);
+            }
+          });
+        }
+
+        // 回到顶部按钮
+        const backToTop = document.getElementById('backToTop');
+        if (backToTop) {
+          const toggleBackToTop = () => {
+            backToTop.hidden = window.scrollY < 480;
+          };
+          window.addEventListener('scroll', toggleBackToTop, { passive: true });
+          toggleBackToTop();
+          backToTop.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          });
+        }
+
+        // 正文 [!TIP] / [!WARNING] / [!NOTE] 提示框增强
+        const calloutMeta = {
+          TIP: { cls: 'callout-tip', label: '提示' },
+          WARNING: { cls: 'callout-warning', label: '注意' },
+          NOTE: { cls: 'callout-note', label: '说明' },
+          IMPORTANT: { cls: 'callout-important', label: '要点' },
+        };
+        document.querySelectorAll('.prose blockquote').forEach((bq) => {
+          const firstP = bq.querySelector('p');
+          if (!firstP) return;
+          const match = /^\s*\[!(TIP|WARNING|NOTE|IMPORTANT)\]\s*/i.exec(firstP.textContent || '');
+          if (!match) return;
+          const key = match[1].toUpperCase();
+          const info = calloutMeta[key];
+          if (!info) return;
+          bq.classList.add('callout', info.cls);
+          firstP.innerHTML = firstP.innerHTML.replace(/^\s*\[!(?:TIP|WARNING|NOTE|IMPORTANT)\]\s*(?:<br\s*\/?>)?/i, '');
+          const titleEl = document.createElement('p');
+          titleEl.className = 'callout-title';
+          titleEl.textContent = info.label;
+          bq.insertBefore(titleEl, bq.firstChild);
+          if (!firstP.textContent.trim() && !firstP.querySelector('*')) {
+            firstP.remove();
+          }
+        });
+
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape') {
+            closeWechatModal();
+            closeMobileMenu();
+            if (lightbox && !lightbox.hidden) {
+              lightbox.hidden = true;
+              document.body.classList.remove('modal-open');
+            }
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

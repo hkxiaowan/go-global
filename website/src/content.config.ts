@@ -1,7 +1,7 @@
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
-import { isPublic, isRepositoryFile, patterns } from './lib/publishing.mjs';
+import { previewablePage, isPublic, isRepositoryFile, patterns } from './lib/publishing.mjs';
 
 const loader = glob({
   base: '..',
@@ -12,11 +12,18 @@ const loader = glob({
 export const collections = {
   articles: defineCollection({
     schema: z.object({
+      template: z.string().optional(),
+      seoTitle: z.string().optional(),
       title: z.string().optional(),
       slug: z.string().optional(),
+      description: z.string().optional(),
+      updatedAt: z.union([z.string(), z.date()]).optional(),
+      order: z.number().optional(),
+      draft: z.boolean().optional(),
+      aliases: z.array(z.string().min(1)).optional(),
       accountOpening: z.object({
         highlights: z.array(z.string().min(1)).min(1).optional(),
-        requirements: z.array(z.string().min(1)).min(1),
+        requirements: z.array(z.string().min(1)).min(1).optional(),
       }).optional(),
     }).passthrough(),
     loader: {
@@ -27,7 +34,7 @@ export const collections = {
           store: {
             ...context.store,
             set(entry) {
-              if (isPublic(entry.id, entry.data) && isRepositoryFile(entry.id)) context.store.set(entry);
+              if ((isPublic(entry.id, entry.data) || (import.meta.env.DEV && previewablePage(entry.id, entry.data))) && isRepositoryFile(entry.id)) context.store.set(entry);
               else context.store.delete(entry.id);
             },
           },

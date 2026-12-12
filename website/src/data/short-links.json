@@ -1,0 +1,56 @@
+[
+  {
+    "id": "chief",
+    "slug": "chief",
+    "label": "致富证券开户奖励",
+    "targetUrl": "https://www.chiefgroup.com.hk/hk/open?rl=ECR&PromoCode=XL8926",
+    "category": "券商",
+    "note": "邀请码 XL8926",
+    "updatedAt": "2026-12-11"
+  },
+  {
+    "id": "usmart-hk",
+    "slug": "usmart-hk",
+    "label": "盈立证券（香港）开户奖励",
+    "targetUrl": "https://hk.usmartbroker.com/marketing/mgm-poster/mgm-lottery17.html?langType=1&ICode=ver7u&inviteName=&id=20240612002&bizId=20240612002&shareId=promotion&register-ct=m&register-cid=hk-2022-aug&avatar=#/",
+    "category": "券商",
+    "note": "邀请码 ver7u",
+    "updatedAt": "2026-12-11"
+  },
+  {
+    "id": "usmart-sg",
+    "slug": "usmart-sg",
+    "label": "盈立证券（新加坡）开户奖励",
+    "targetUrl": "https://m.usmartsg66.com/promo/overseas/bonus-dec.html?ICode=73qr&langType=1&Id=",
+    "category": "券商",
+    "note": "邀请码 73qr",
+    "updatedAt": "2026-12-11"
+  },
+  {
+    "id": "link-1797049897080",
+    "slug": "giga",
+    "label": "腾达",
+    "targetUrl": "https://gigamoney.activity.wbrks.com/pages/winner/10849/index.html?app_id=winner&org_id=1&account_channel=hk_winner&lang=zh-HK&channel=kol&invite-code=XDXDQQYZ",
+    "category": "券商",
+    "note": "XDXDQQYZ",
+    "updatedAt": "2026-12-12"
+  },
+  {
+    "id": "link-1797049944989",
+    "slug": "fuxing",
+    "label": "复星证券",
+    "targetUrl": "https://h5.fotechwealth.com/pages/startAccount.html?channel=030006&aeCode=B2&invitationCode=RG2A9K&langType=zhCn",
+    "category": "券商",
+    "note": "RG2A9K",
+    "updatedAt": "2026-12-12"
+  },
+  {
+    "id": "link-1797050006013",
+    "slug": "zr",
+    "label": "卓锐证券",
+    "targetUrl": "https://channel.zr.hk/zhuorui_web_h5/login?inviteCode=ZR2e38",
+    "category": "券商",
+    "note": "",
+    "updatedAt": "2026-12-12"
+  }
+]

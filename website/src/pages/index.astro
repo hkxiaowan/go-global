@@ -1,155 +1,507 @@
 ---
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { resolveRepoRoot } from '../lib/git-dates';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import { articles } from '../lib/articles';
 import { topics } from '../lib/topics';
 import { siteURL } from '../lib/publishing.mjs';
+import {
+  siteMeta,
+  homeContent,
+  bankFilters,
+  brokerFilters,
+  bankMatrix,
+  brokerMatrix,
+  faqItems,
+  type MatrixItem,
+} from '../data/site-data';
 
-const [bank, ...otherTopics] = topics;
-const home = siteURL(import.meta.env.BASE_URL);
-const guide = siteURL(import.meta.env.BASE_URL, 'guide/');
+const allArticles = await articles(true);
+const base = import.meta.env.BASE_URL;
+
+function institutionLogo(path?: string) {
+  if (!path || !/^logos\/[a-zA-Z0-9_-]+\.(?:webp|png|jpe?g|svg|gif)$/.test(path)) return '';
+  const asset = join(resolveRepoRoot(), 'website/public', path);
+  return existsSync(asset) ? siteURL(base, path) : '';
+}
+
+function resolveArticle(item: MatrixItem) {
+  return allArticles.find(a => item.articleSlug ? a.slug === item.articleSlug : item.articleMatch && a.entry.id.includes(item.articleMatch));
+}
+
+const resolvedBanks = bankMatrix.map(item => ({
+  ...item,
+  logoSrc: institutionLogo(item.logo),
+  href: resolveArticle(item)?.href ?? siteURL(base, 'topics/banking/'),
+}));
+
+const resolvedBrokers = brokerMatrix.map(item => ({
+  ...item,
+  logoSrc: institutionLogo(item.logo),
+  href: resolveArticle(item)?.href ?? siteURL(base, 'topics/brokers/'),
+}));
+
+function destination(target: string) {
+  if (target === 'quiz') return { 'data-open-quiz': true };
+  if (target === 'wechat') return { 'data-open-wechat': '开户材料核对清单' };
+  if (/^(bank|broker):/.test(target)) return { 'data-jump-matrix': target };
+  if (target === 'guide') return { href: siteURL(base, 'guide/') };
+  if (target.startsWith('topic:')) return { href: topics.find(t => t.slug === target.slice(6))?.href };
+  if (target.startsWith('doc:')) return { href: allArticles.find(a => a.slug === target.slice(4))?.href };
+  if (/^(#|https?:\/\/)/.test(target)) return { href: target };
+  return {};
+}
+
+const bankFooterLinks = resolvedBanks.map(b => ({ label: b.name, href: b.href }));
+const brokerFooterLinks = resolvedBrokers.map(b => ({ label: b.name, href: b.href }));
+
+
+const comparisons = [
+  { key: 'bank', label: '境外银行', rows: resolvedBanks, columns: ['办理方式', '资金门槛', '费用 / 条件'] },
+  { key: 'broker', label: '港美股券商', rows: resolvedBrokers, columns: ['申请条件', '交易特点', '补充说明'] },
+];
+const subtitle = homeContent.hero.countLine.replaceAll('{银行数量}', String(resolvedBanks.length)).replaceAll('{券商数量}', String(resolvedBrokers.length));
+const siteTitle = homeContent.seo.title || `${siteMeta.brand} — ${siteMeta.tagline}`;
+const description = homeContent.seo.description || siteMeta.description;
+const [year, month] = siteMeta.lastVerified.split('-');
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      '@id': 'https://xiaowan.hk/#website',
+      url: 'https://xiaowan.hk/',
+      name: siteTitle,
+      description,
+      inLanguage: 'zh-CN',
+      dateModified: siteMeta.lastVerified,
+    },
+    {
+      '@type': 'FAQPage',
+      '@id': 'https://xiaowan.hk/#faqpage',
+      mainEntity: faqItems.map(item => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: `${item.lead}${item.detail}`,
+        },
+      })),
+    },
+  ],
+};
 ---
 
-<!doctype html>
-<html lang="zh-CN">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="跨境小万的个人出海指南，从境外银行账户开始，了解券商、汇款与合规。" />
-    <title>跨境小万 · 个人出海第一站</title>
-  </head>
-  <body>
-    <a class="skip" href="#main">跳到正文</a>
-    <header class="masthead wrap">
-      <a class="brand" href={home}>跨境小万</a>
-      <nav aria-label="专题导航">
-        {topics.map(topic => <a href={topic.href}>{topic.title}</a>)}
-      </nav>
-    </header>
-    <main id="main">
-      <section class="hero wrap" aria-labelledby="hero-title">
-        <div class="intro">
-          <h1 id="hero-title">个人出海<br /><em>第一站</em></h1>
-          <p>我是小万。我把境外开户、券商、汇款和合规整理成了几份指南。刚开始，可以先了解一个境外银行账户能做什么。</p>
-          <a class="primary" href={bank.href}>从境外银行账户开始 <span aria-hidden="true">→</span></a>
+<SiteLayout
+  title={siteTitle}
+  description={description}
+  activeNav="home"
+  jsonLd={jsonLd}
+  bankLinks={bankFooterLinks}
+  brokerLinks={brokerFooterLinks}
+>
+
+  <section class="container home-intro">
+    <div>
+      <div class="home-meta">
+        <strong>●　{homeContent.hero.byline}</strong>　 /　<time datetime={siteMeta.lastVerified}>{year} 年 {Number(month)} 月更新</time>
+      </div>
+      <h1>{homeContent.hero.title.split('\n').map(part => <span>{part}</span>)}</h1>
+      <p>{subtitle && <>{subtitle}<br /></>}{homeContent.hero.subtitle}</p>
+      <div class="home-actions">
+        {homeContent.actions.map((item, i) => {
+          const attrs = destination(item.target);
+          const Tag = 'href' in attrs ? 'a' : 'button';
+          return !item.hidden && Object.values(attrs).some(Boolean) && (
+            <Tag class={['btn btn-primary','btn btn-secondary'][i] || 'text-link'} {...attrs}>{item.title}</Tag>
+          );
+        })}
+      </div>
+    </div>
+    <div id="steps" class="home-paths">
+      {homeContent.paths.filter(item => !item.hidden).map((item,i) => {
+        const attrs = destination(item.target);
+        const Tag = 'href' in attrs ? 'a' : 'button';
+        return Object.values(attrs).some(Boolean) && (
+          <Tag class="home-step-card" {...attrs}>
+            <span class="home-step-num tabular-nums">{String(i+1).padStart(2,'0')}</span>
+            <span><span class="home-step-title">{item.title}</span>
+              <span class="home-step-sub">{item.description}</span></span>
+          </Tag>
+        );
+      })}
+    </div>
+  </section>
+
+  <section id="matrix" class="container">
+    <div class="home-heading">
+      <h2>机构开户条件对比</h2>
+      <small>资料整理于 <time datetime={siteMeta.lastVerified}>{siteMeta.lastVerified}</time></small>
+    </div>
+    <div class="home-tabs" role="tablist" aria-label="机构类型">
+      {comparisons.map(({ key, label, rows }) => (
+        <button type="button" role="tab" id={`tab-${key}`} tabindex={key === 'bank' ? 0 : -1} aria-selected={key === 'bank' ? 'true' : 'false'}
+          aria-controls={`panel-${key}`} data-tab={key}>
+          {label} <span class="segmented-count">{rows.length}</span>
+        </button>
+      ))}
+    </div>
+      <!-- 筛选胶囊栏 + 实时匹配数量 -->
+      <div class="home-filter-row">
+        <div class="filter-bar" aria-label="条件筛选">
+          <div id="filters-bank" class="filter-group">
+            {bankFilters.map((f, idx) => (
+              <button
+                type="button"
+                class:list={['filter-pill', { 'is-active': idx === 0 }]}
+                aria-pressed={idx === 0 ? 'true' : 'false'} data-filter={f.key}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
+          <div id="filters-broker" class="filter-group" hidden>
+            {brokerFilters.map((f, idx) => (
+              <button
+                type="button"
+                class:list={['filter-pill', { 'is-active': idx === 0 }]}
+                aria-pressed={idx === 0 ? 'true' : 'false'} data-filter={f.key}
+              >
+                {f.label}
+              </button>
+            ))}
+          </div>
         </div>
-        <div class="atlas" aria-hidden="true">
-          <div class="atlas-grid"></div>
-          <div class="orbit orbit-one"></div>
-          <div class="orbit orbit-two"></div>
-          <div class="orbit orbit-three"></div>
-          <div class="meridian"></div>
-          <div class="atlas-point origin"><i></i><span>境外银行账户</span></div>
-          <div class="atlas-point onward"><i></i><span>港美股券商</span></div>
-          <div class="atlas-point transfer"><i></i><span>跨境汇款</span></div>
-          <div class="atlas-point rules"><i></i><span>跨境合规</span></div>
-          <div class="atlas-caption">小万的个人出海指南</div>
+        <span id="matrixCount" aria-live="polite" class="home-result-count tabular-nums">
+          共 {resolvedBanks.length} 家符合条件
+        </span>
+      </div>
+
+
+    {comparisons.map(({ key, label, rows, columns }) => (
+      <div id={`panel-${key}`} role="tabpanel" aria-labelledby={`tab-${key}`} class="table-card" hidden={key !== 'bank'}>
+        <table class="matrix-table">
+          <caption class="sr-only">{label}开户条件对比</caption>
+          <thead>
+            <tr>
+              <th scope="col">机构名称</th>
+              {columns.map(title => <th scope="col">{title}</th>)}
+              <th scope="col">操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map(item => (
+              <tr data-tags={item.tags.join(' ')}>
+                <td>
+                  <a class="home-name" href={item.href}>
+                    <span>{item.name.replace(/ [A-Za-z ]+/, '')}<small>{item.enName}</small></span>
+                    <span class:list={['institution-mark', { 'has-logo': item.logoSrc }]} aria-hidden="true">
+                      {item.logoSrc
+                        ? <img src={item.logoSrc} alt="" width="32" height="32" loading="lazy" />
+                        : item.abbr || (item.enName || item.name).slice(0, 2)}
+                    </span>
+                  </a>
+                </td>
+                <td data-label={columns[0]}>{item.statusText}</td>
+                <td data-label={columns[1]}>{item.metricMain}</td>
+                <td data-label={columns[2]}>
+                  <span class:list={['badge', { 'fee-free': item.tags.includes('zero-fee') }]}>{item.metricSub}</span>
+                </td>
+                <td>
+                  <a class="text-link text-link-accent" href={item.href} aria-label={`查看${item.name}攻略`}>查看攻略 →</a>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    ))}
+      <!-- 空筛选状态 -->
+      <div id="matrixEmpty" class="matrix-empty" hidden>
+        <p style="margin: 0; font-size: 0.9rem; font-weight: 500; color: var(--text);">当前筛选条件下暂无匹配机构</p>
+        <p style="margin: 0.35rem 0 1rem; font-size: 0.8rem; color: var(--text-muted);">可以重置筛选查看全部已整理的持牌机构</p>
+        <button type="button" class="btn btn-primary btn-sm" data-reset-filter>重置筛选</button>
+      </div>
+
+  </section>
+
+  <section id="guides" class="container">
+    <h2>跨境实用指南</h2>
+    <div class="home-guides-grid">
+      {homeContent.guides.map(group => (
+        <div>
+          <h3>{group.title}</h3>
+          {group.items.map((item,i) => {
+            const attrs = destination(item.target);
+            const Tag = 'href' in attrs ? 'a' : 'button';
+            return !item.hidden && Object.values(attrs).some(Boolean) && (
+              <Tag class:list={{'text-link text-link-accent': i === group.items.length-1}} {...attrs}>{item.title}</Tag>
+            );
+          })}
         </div>
-      </section>
-      <section class="library wrap" aria-labelledby="library-title">
-        <div class="library-intro">
-          <h2 id="library-title">按专题查阅</h2>
-          <a href={guide}>阅读完整入门指南 <span aria-hidden="true">→</span></a>
+      ))}
+    </div>
+  </section>
+
+  <!-- 5. 常见问题解答 (#faq) -->
+  <section id="faq" class="section" style="scroll-margin-top: 4.5rem; border-bottom: none;">
+    <div class="container-narrow">
+      <div>
+        <h2 class="section-title">常见问题解答</h2>
+        <p class="section-desc">先给结论，再看条件与细节。</p>
+      </div>
+
+      <div class="faq-list">
+        {faqItems.map(item => (
+          <details class="faq-item" open={item.open}>
+            <summary class="faq-summary">
+              <span>{item.question}</span>
+              <svg class="faq-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14"></path><path d="M5 12h14"></path>
+              </svg>
+            </summary>
+            <div class="faq-body">
+              <p class="faq-lead">{item.lead}</p>
+              <p>{item.detail}</p>
+              {item.action?.type === 'matrix' && (
+                <button
+                  type="button"
+                  class="text-link text-link-accent"
+                  data-jump-matrix={`${item.action.tab}:${item.action.filter}`}
+                >
+                  {item.action.label}
+                </button>
+              )}
+              {item.action?.type === 'wechat' && (
+                <button
+                  type="button"
+                  class="text-link text-link-accent"
+                  data-open-wechat={item.action.title}
+                >
+                  {item.action.label}
+                </button>
+              )}
+              {item.action?.type === 'doc' && (() => {
+                const { slug, label } = item.action;
+                const link = allArticles.find(a => a.slug === slug);
+                return link && <a href={link.href} class="text-link text-link-accent">{label}</a>;
+              })()}
+              {item.action?.type === 'topic' && (
+                <a
+                  href={siteURL(base, `topics/${item.action.slug}/`)}
+                  class="text-link text-link-accent"
+                >
+                  {item.action.label}
+                </a>
+              )}
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 按条件选机构向导弹窗 -->
+  <div id="quizModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="quizModalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span id="quizKicker" class="modal-kicker">第 1 步</span>
+          <h3 id="quizModalTitle" class="modal-title">你目前想办理什么？</h3>
         </div>
-        <div class="topic-list">
-          {[bank, ...otherTopics].map(topic => (
-            <a class="topic" href={topic.href}>
-              <h3>{topic.title}</h3>
-              <p>{topic.summary}</p>
-              <span class="arrow" aria-hidden="true">↗</span>
-            </a>
-          ))}
-        </div>
-      </section>
-    </main>
-    <footer class="wrap footer"><a href={home}>跨境小万</a><a href="https://xiaowan.hk/contact/">联系小万 <span aria-hidden="true">↗</span></a></footer>
-  </body>
-</html>
+        <button type="button" class="icon-btn" data-close-quiz aria-label="关闭弹窗">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"></path><path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div id="quizOptions" class="home-quiz-options"></div>
+      <div id="quizFooter" class="home-quiz-footer" hidden>
+        <button type="button" class="text-link text-link-accent" id="quizBackBtn">← 返回上一步</button>
+      </div>
+    </div>
+  </div>
 
-<style is:global>
-  :root {
-    color-scheme: light;
-    --paper: #f8f5ed;
-    --ink: #172d34;
-    --muted: #4d5c5a;
-    --line: #c8cdc3;
-    --ocean: #143944;
-    --foam: #f8f5ed;
-    --accent: #eccc80;
-    --rust: #904228;
-    --serif: "Songti SC", "Noto Serif CJK SC", "SimSun", serif;
-    --sans: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
-  }
+  <script is:inline>
+    (function () {
+      let currentTab = 'bank';
+      const tabButtons = document.querySelectorAll('[data-tab]');
+      const panels = {
+        bank: document.getElementById('panel-bank'),
+        broker: document.getElementById('panel-broker'),
+      };
+      const filterGroups = {
+        bank: document.getElementById('filters-bank'),
+        broker: document.getElementById('filters-broker'),
+      };
+      const emptyEl = document.getElementById('matrixEmpty');
+      const countEl = document.getElementById('matrixCount');
 
-  *, *::before, *::after { box-sizing: border-box; }
-  body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.65 var(--sans); }
-  h1, h2, h3, p { margin: 0; }
-  a { color: inherit; text-decoration: none; text-underline-offset: .28em; }
-  a:focus-visible { outline: 2px solid var(--rust); outline-offset: 5px; }
-  ::selection { color: var(--ink); background: var(--accent); }
-  .wrap { width: min(74rem, calc(100% - 5rem)); margin-inline: auto; }
-  .skip { position: absolute; top: .5rem; left: .5rem; z-index: 1; transform: translateY(-150%); padding: .5rem 1rem; background: var(--paper); }
-  .skip:focus { transform: none; }
+      /* 机构对比表筛选 */
+      function applyFilter(key) {
+        const group = filterGroups[currentTab];
+        const panel = panels[currentTab];
+        if (!group || !panel) return;
 
-  .masthead { min-height: 5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem 2rem; border-bottom: 1px solid var(--line); }
-  .brand { font-family: var(--serif); font-size: 1.55rem; font-weight: 800; white-space: nowrap; }
-  nav { display: flex; flex-wrap: wrap; gap: .25rem clamp(.8rem, 2.4vw, 2rem); }
-  nav a { display: inline-flex; align-items: center; min-height: 44px; font-size: .9rem; }
-  nav a:hover, .library-intro a:hover { text-decoration: underline; }
+        group.querySelectorAll('.filter-pill').forEach((btn) => {
+          const active = btn.getAttribute('data-filter') === key;
+          btn.classList.toggle('is-active', active);
+          btn.setAttribute('aria-pressed', String(active));
+        });
 
-  .hero { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 5rem); align-items: center; padding-block: clamp(2.75rem, 6vw, 5.5rem); }
-  .intro h1 { font: 800 clamp(3.4rem, 6.2vw, 6rem)/1.05 var(--serif); letter-spacing: -.025em; }
-  .intro h1 em { color: var(--rust); font-style: normal; }
-  .intro p { margin-top: 1.5rem; max-width: 28rem; color: var(--muted); line-height: 1.85; }
-  .primary { display: inline-flex; align-items: center; justify-content: space-between; gap: 1.65rem; min-height: 3.35rem; margin-top: 1.7rem; padding: .7rem 1.15rem; background: var(--ocean); color: var(--foam); font-weight: 650; }
-  .primary:hover { background: #215363; }
+        let visible = 0;
+        panel.querySelectorAll('tbody tr').forEach((row) => {
+          const tags = (row.getAttribute('data-tags') || '').split(' ');
+          const matched = key === 'all' || tags.includes(key);
+          row.hidden = !matched;
+          if (matched) visible++;
+        });
+        panel.hidden = visible === 0;
+        if (emptyEl) emptyEl.hidden = visible > 0;
+        if (countEl) countEl.textContent = '共 ' + visible + ' 家符合条件';
+      }
 
-  .atlas { position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 1.17; background: var(--ocean); color: var(--foam); }
-  .atlas-grid { position: absolute; inset: 5%; border: 1px solid #76979873; background: linear-gradient(90deg, #91b5ad17 1px, transparent 1px), linear-gradient(#91b5ad17 1px, transparent 1px); background-size: 12.5% 12.5%; }
-  .orbit, .meridian { position: absolute; left: 50%; top: 46%; translate: -50% -50%; border: 1px solid #8db6b28a; border-radius: 50%; }
-  .orbit-one { width: 62%; height: 72%; }
-  .orbit-two { width: 62%; height: 32%; }
-  .orbit-three { width: 34%; height: 72%; }
-  .meridian { width: 79%; height: 24%; transform: rotate(-32deg); border-color: var(--accent); }
-  .atlas-point { position: absolute; display: flex; align-items: center; gap: .5rem; white-space: nowrap; font-size: clamp(.7rem, 1.15vw, .9rem); }
-  .atlas-point i { width: .5rem; height: .5rem; border-radius: 50%; background: var(--foam); }
-  .atlas-point span { padding-inline: .35em; background: var(--ocean); }
-  .origin { top: 54%; left: 21%; color: var(--accent); font-weight: 700; }
-  .origin i { width: .75rem; height: .75rem; background: var(--accent); }
-  .onward { top: 24%; left: 56%; }
-  .transfer { top: 43%; left: 63%; }
-  .rules { top: 68%; left: 39%; }
-  .atlas-caption { position: absolute; left: 9%; bottom: 8%; color: #bcd1ca; font-size: .75rem; letter-spacing: .1em; }
+      function switchTab(tab, filterKey) {
+        currentTab = tab;
+        tabButtons.forEach((btn) => {
+          const selected = btn.getAttribute('data-tab') === tab;
+          btn.tabIndex = selected ? 0 : -1;
+          btn.setAttribute('aria-selected', String(selected));
+        });
+        Object.keys(panels).forEach((key) => {
+          if (panels[key]) panels[key].hidden = key !== tab;
+          if (filterGroups[key]) filterGroups[key].hidden = key !== tab;
+        });
+        applyFilter(filterKey || 'all');
+      }
 
-  .library { display: grid; grid-template-columns: 1fr 2.1fr; gap: clamp(2rem, 6vw, 5rem); padding-block: 2.25rem 4rem; border-top: 1px solid var(--line); }
-  .library h2 { font: 800 clamp(1.9rem, 3.2vw, 2.75rem)/1.25 var(--serif); }
-  .library-intro a { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; margin-top: .4rem; color: var(--rust); }
-  .topic { display: grid; grid-template-columns: 8.7rem 1fr auto; gap: 1rem; align-items: center; padding: 1rem .25rem; border-bottom: 1px solid var(--line); }
-  .topic:first-child { border-top: 1px solid var(--line); }
-  .topic h3 { font-size: 1rem; }
-  .topic p { color: var(--muted); font-size: .9rem; }
-  .topic:hover { background: #eeeadf; }
-  .arrow { padding-inline: .35rem; color: var(--rust); font-size: 1.2rem; }
-  .footer { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid var(--line); padding-block: 1rem 2rem; color: var(--muted); font-size: .85rem; }
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab') || 'bank', 'all'));
+      });
 
-  .footer a:last-child { color: var(--rust); }
-  .footer a:hover { text-decoration: underline; }
+      document.querySelector('.home-tabs')?.addEventListener('keydown', (event) => {
+        if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+        event.preventDefault();
+        const index = event.key === 'Home' ? 0 : event.key === 'End' ? 1 : Number(currentTab === 'bank');
+        tabButtons[index].focus();
+        tabButtons[index].click();
+      });
 
-  @media (max-width: 850px) {
-    .wrap { width: min(74rem, calc(100% - 3rem)); }
-    .library { grid-template-columns: 1fr; gap: 1rem; }
-  }
+      Object.values(filterGroups).forEach((group) => {
+        if (!group) return;
+        group.addEventListener('click', (event) => {
+          const target = event.target instanceof Element ? event.target.closest('.filter-pill') : null;
+          if (!target) return;
+          applyFilter(target.getAttribute('data-filter') || 'all');
+        });
+      });
 
-  @media (max-width: 640px) {
-    .wrap { width: calc(100% - 2rem); }
-    .masthead { align-items: flex-start; flex-direction: column; gap: 0; padding-top: .8rem; }
-    nav { column-gap: .85rem; }
-    nav a { font-size: .8rem; }
-    .hero { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; padding-block: 2.25rem; }
-    .intro h1 { font-size: clamp(3rem, 11vw, 4.25rem); }
-    .intro h1 em { white-space: nowrap; }
-    .intro p { margin-top: 1rem; }
-    .primary { margin-top: 1.25rem; }
-    .atlas { aspect-ratio: 1.5; }
-    .topic { grid-template-columns: 1fr auto; gap: .15rem .6rem; }
-    .topic p { grid-row: 2; }
-    .arrow { grid-area: 1 / 2 / 3 / 3; }
-  }
-</style>
+      document.querySelectorAll('[data-reset-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => applyFilter('all'));
+      });
+
+      function jumpToMatrix(tab, filter) {
+        switchTab(tab || 'bank', filter || 'all');
+        const matrix = document.getElementById('matrix');
+        if (matrix) matrix.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      document.querySelectorAll('[data-jump-matrix]').forEach((el) => {
+        el.addEventListener('click', () => {
+          const spec = (el.getAttribute('data-jump-matrix') || 'bank:all').split(':');
+          jumpToMatrix(spec[0], spec[1]);
+        });
+      });
+
+      /* 按条件选机构向导弹窗 */
+      const quizModal = document.getElementById('quizModal');
+      const quizKicker = document.getElementById('quizKicker');
+      const quizTitle = document.getElementById('quizModalTitle');
+      const quizOptions = document.getElementById('quizOptions');
+      const quizFooter = document.getElementById('quizFooter');
+      const quizBackBtn = document.getElementById('quizBackBtn');
+
+      function closeQuiz() {
+        if (!quizModal) return;
+        quizModal.hidden = true;
+        document.body.classList.remove('modal-open');
+      }
+
+      function renderQuizStep(step) {
+        if (!quizModal || !quizKicker || !quizTitle || !quizOptions || !quizFooter) return;
+        if (step === 1) {
+          quizKicker.textContent = '第 1 步 / 共 2 步';
+          quizTitle.textContent = '你目前想办理什么？';
+          quizFooter.hidden = true;
+          quizOptions.innerHTML =
+            '<button type="button" class="home-quiz-opt" data-q-next="bank"><span>开境外银行账户</span><span aria-hidden="true">→</span></button>' +
+            '<button type="button" class="home-quiz-opt" data-q-next="broker"><span>了解港美股券商</span><span aria-hidden="true">→</span></button>';
+        } else if (step === 'bank') {
+          quizKicker.textContent = '第 2 步 / 共 2 步';
+          quizTitle.textContent = '你更看重哪种办理方式？';
+          quizFooter.hidden = false;
+          quizOptions.innerHTML =
+            '<button type="button" class="home-quiz-opt" data-q-jump="bank:zero-fee"><span>免管理费银行</span><span aria-hidden="true">→</span></button>' +
+            '<button type="button" class="home-quiz-opt" data-q-jump="bank:mainland"><span>不出境，内地见证开户</span><span aria-hidden="true">→</span></button>' +
+            '<button type="button" class="home-quiz-opt" data-q-jump="bank:sg-mo"><span>新加坡 / 澳门银行账户</span><span aria-hidden="true">→</span></button>' +
+            '<button type="button" class="home-quiz-opt" data-q-jump="bank:all"><span>全部银行横向对比</span><span aria-hidden="true">→</span></button>';
+        } else if (step === 'broker') {
+          quizKicker.textContent = '第 2 步 / 共 2 步';
+          quizTitle.textContent = '你更关注哪类港美股券商？';
+          quizFooter.hidden = false;
+          quizOptions.innerHTML =
+            '<button type="button" class="home-quiz-opt" data-q-jump="broker:zero-comm"><span>港美股免佣方案</span><span aria-hidden="true">→</span></button>' +
+            '<button type="button" class="home-quiz-opt" data-q-jump="broker:mainland-direct"><span>支持内地直连申请</span><span aria-hidden="true">→</span></button>' +
+            '<button type="button" class="home-quiz-opt" data-q-jump="broker:overseas"><span>新加坡 / 美国本土券商</span><span aria-hidden="true">→</span></button>' +
+            '<button type="button" class="home-quiz-opt" data-q-jump="broker:all"><span>全部持牌券商对比</span><span aria-hidden="true">→</span></button>';
+        }
+      }
+
+      function openQuiz() {
+        if (!quizModal) return;
+        renderQuizStep(1);
+        quizModal.hidden = false;
+        document.body.classList.add('modal-open');
+      }
+
+      window.__openQuizModal = openQuiz;
+
+      document.querySelectorAll('[data-open-quiz]').forEach((btn) => {
+        btn.addEventListener('click', openQuiz);
+      });
+
+      if (quizBackBtn) {
+        quizBackBtn.addEventListener('click', () => renderQuizStep(1));
+      }
+
+      if (quizModal) {
+        quizModal.addEventListener('click', (event) => {
+          const target = event.target instanceof Element ? event.target : null;
+          if (!target) return;
+          if (target === quizModal || target.closest('[data-close-quiz]')) {
+            closeQuiz();
+            return;
+          }
+          const nextBtn = target.closest('[data-q-next]');
+          if (nextBtn) {
+            renderQuizStep(nextBtn.getAttribute('data-q-next'));
+            return;
+          }
+          const jumpBtn = target.closest('[data-q-jump]');
+          if (jumpBtn) {
+            const spec = (jumpBtn.getAttribute('data-q-jump') || 'bank:all').split(':');
+            closeQuiz();
+            jumpToMatrix(spec[0], spec[1]);
+          }
+        });
+      }
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && quizModal && !quizModal.hidden) {
+          closeQuiz();
+        }
+      });
+    })();
+  </script>
+</SiteLayout>

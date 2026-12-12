@@ -1,10 +1,13 @@
 ---
+slug: dbs
 accountOpening:
   highlights:
     - "内地见证开户"
     - "可申请香港或新加坡账户"
   requirements:
     - "内地见证开户需先开通DBS星展中国丰盛理财账户，并存入 100 万元人民币。"
+seoTitle: 新加坡星展银行 DBS 开户攻略与账户费用｜跨境小万
+description: 整理星展银行的开户要求、办理方式和账户管理成本，帮助你在申请前核对所需资料与资金条件。
 ---
 
 # DBS 星展银行开户攻略

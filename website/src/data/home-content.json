@@ -1,0 +1,575 @@
+{
+  "hero": {
+    "title": "境外银行卡与\n港美股券商开户指南",
+    "subtitle": "选好机构，再按图文攻略准备材料。",
+    "step1": {
+      "kicker": "STEP 01 · 银行账户",
+      "badge": "暂无境外卡",
+      "title": "从一张境外银行卡开始，开起出海之路",
+      "description": "核对香港、新加坡与澳门银行的存款门槛、地址证明与到场要求，按步骤准备材料，避免赴港白跑一趟。",
+      "primaryLabel": "获取材料自测清单",
+      "secondaryLabel": "直接对比银行 ↓"
+    },
+    "step2": {
+      "kicker": "STEP 02 · 证券账户",
+      "badge": "已有境外卡",
+      "title": "做全世界最优秀公司的股东",
+      "description": "透明对照香港 SFC、新加坡 MAS 及美国本土持牌券商的开户要求、入金门槛与身份要求，自助完成开户。",
+      "primaryLabel": "直达券商对比矩阵 ↓",
+      "hint": "覆盖港股 / 美股 / 美债 / 日股"
+    },
+    "trustItems": [
+      "全部链接直达站内实测攻略",
+      "持牌机构官方 App 办理",
+      "涵盖汇款路径与合规避坑",
+      "透明收费，无隐形费用"
+    ],
+    "byline": "小万实测整理",
+    "countLine": "对比境外主流银行和港美股券商的开户条件，"
+  },
+  "bankFilters": [
+    {
+      "key": "all",
+      "label": "全部"
+    },
+    {
+      "key": "hk",
+      "label": "香港银行"
+    },
+    {
+      "key": "zero-fee",
+      "label": "免管理费"
+    },
+    {
+      "key": "visit",
+      "label": "赴港/澳亲临"
+    },
+    {
+      "key": "mainland",
+      "label": "支持内地见证"
+    },
+    {
+      "key": "sg-mo",
+      "label": "新加坡 / 澳门"
+    }
+  ],
+  "brokerFilters": [
+    {
+      "key": "all",
+      "label": "全部"
+    },
+    {
+      "key": "hk",
+      "label": "香港持牌"
+    },
+    {
+      "key": "zero-comm",
+      "label": "免佣方案"
+    },
+    {
+      "key": "mainland-direct",
+      "label": "内地直连申请"
+    },
+    {
+      "key": "overseas",
+      "label": "新加坡 / 美国"
+    }
+  ],
+  "bankMatrix": [
+    {
+      "id": "hsbc-hk",
+      "articleMatch": "01-HSBC汇丰银行",
+      "name": "汇丰香港 HSBC",
+      "enName": "HSBC HK",
+      "logo": "",
+      "abbr": "HS",
+      "brandColor": "#da1937",
+      "badge": "热门首选",
+      "badgeAccent": true,
+      "metricMain": "HK$10,000 起",
+      "metricSub": "HK$100/月，可豁免",
+      "summary": "香港最大发钞行，HSBC One 支持内地预审 90 天内到港激活，券商出入金兼容性极佳",
+      "statusText": "赴港 App 申请 / 内地见证",
+      "statusActive": true,
+      "tags": [
+        "hk",
+        "visit",
+        "mainland"
+      ],
+      "modalTitle": "获取「汇丰香港 HSBC」开户材料清单",
+      "articleSlug": "hsbc",
+      "feeType": "conditional"
+    },
+    {
+      "id": "bochk",
+      "articleMatch": "02-香港-BOCHK中银香港",
+      "name": "中银香港 BOCHK",
+      "enName": "BOCHK",
+      "logo": "",
+      "abbr": "中",
+      "brandColor": "#ad1833",
+      "badge": "内地中银互转免费",
+      "metricMain": "HK$0",
+      "metricSub": "基础账户免管理费",
+      "summary": "香港三大发钞行之一，与内地中行同名跨境转账便利，适合作为基础港卡长期持有",
+      "statusText": "柜台开户 / App 线上申请",
+      "statusActive": true,
+      "tags": [
+        "hk",
+        "visit",
+        "zero-fee"
+      ],
+      "modalTitle": "获取「中银香港 BOCHK」开户材料清单",
+      "articleSlug": "bochk",
+      "feeType": "free"
+    },
+    {
+      "id": "za-bank",
+      "articleMatch": "05-香港-ZA 众安银行",
+      "name": "众安银行 ZA Bank",
+      "enName": "ZA Bank",
+      "logo": "",
+      "abbr": "ZA",
+      "brandColor": "#00ac85",
+      "badge": "数字银行",
+      "badgeAccent": true,
+      "metricMain": "HK$0",
+      "metricSub": "无最低存款，免管理费",
+      "summary": "香港第一数字银行，身处香港即可 App 全线上申请、通过率高，支持券商出入金与实体卡",
+      "statusText": "赴港 App 自助",
+      "statusActive": true,
+      "tags": [
+        "hk",
+        "visit",
+        "zero-fee"
+      ],
+      "modalTitle": "获取「众安银行 ZA Bank」开户材料清单",
+      "articleSlug": "za-bank",
+      "feeType": "free"
+    },
+    {
+      "id": "hang-seng",
+      "articleMatch": "04-香港-恒生银行",
+      "name": "恒生银行（香港）",
+      "enName": "Hang Seng",
+      "logo": "",
+      "abbr": "恒",
+      "brandColor": "#00845f",
+      "badge": "App 自助",
+      "metricMain": "HK$10000",
+      "metricSub": "HK$100/月，可豁免",
+      "summary": "汇丰集团成员，香港网点与 ATM 覆盖广，2026 新增手机 App 自助开户，体验成熟",
+      "statusText": "赴港 App / 柜台",
+      "statusActive": true,
+      "tags": [
+        "hk",
+        "visit",
+        "zero-fee"
+      ],
+      "modalTitle": "获取「恒生银行（香港）」开户材料清单",
+      "articleSlug": "hangseng",
+      "feeType": "free"
+    },
+    {
+      "id": "sc-hk",
+      "articleMatch": "03-香港-渣打银行",
+      "name": "渣打银行（香港）",
+      "enName": "Standard Chartered",
+      "logo": "",
+      "abbr": "SC",
+      "brandColor": "#1464a0",
+      "badge": "纯外资行",
+      "metricMain": "¥50万",
+      "metricSub": "仅限优先理财 VIP 账户",
+      "summary": "纯外资发钞行，支持内地远程见证开立香港/新加坡账户，也接受海外税号与第二身份",
+      "statusText": "内地见证 / 赴港柜台",
+      "statusActive": false,
+      "tags": [
+        "hk",
+        "visit",
+        "mainland"
+      ],
+      "modalTitle": "获取「渣打银行（香港）」优先理财清单",
+      "articleSlug": "sc-hk",
+      "feeType": "conditional"
+    },
+    {
+      "id": "dbs-sg",
+      "articleMatch": "11-新加坡-DBS 星展银行",
+      "name": "星展银行 DBS",
+      "enName": "DBS",
+      "logo": "",
+      "abbr": "DB",
+      "brandColor": "#c02132",
+      "badge": "新加坡大行",
+      "metricMain": "¥100万",
+      "metricSub": "仅限丰盛理财 VIP 账户",
+      "summary": "新加坡最大银行，独立司法监管并提供中文服务，可通过内地见证同时布局新加坡或香港账户",
+      "statusText": "内地远程见证",
+      "statusActive": false,
+      "tags": [
+        "sg-mo",
+        "mainland"
+      ],
+      "modalTitle": "获取「星展银行 DBS」内地见证清单",
+      "articleSlug": "dbs",
+      "feeType": "conditional"
+    },
+    {
+      "id": "ant-macau",
+      "articleMatch": "31-澳门蚂蚁银行",
+      "name": "澳门蚂蚁银行",
+      "enName": "Ant Bank",
+      "logo": "",
+      "abbr": "蚂",
+      "brandColor": "#2179ef",
+      "badge": "5分钟开户",
+      "metricMain": "HK$0",
+      "metricSub": "无最低入金，免管理费",
+      "summary": "人到澳门用 App 约 5 分钟即可申请，支持港美股交易及跨境转回内地，门槛极低",
+      "statusText": "赴澳 App 自助",
+      "statusActive": true,
+      "tags": [
+        "sg-mo",
+        "visit",
+        "zero-fee"
+      ],
+      "modalTitle": "获取「澳门蚂蚁银行」开户材料清单",
+      "articleSlug": "ant-macau",
+      "feeType": "free"
+    }
+  ],
+  "brokerMatrix": [
+    {
+      "id": "fosun",
+      "articleMatch": "01-香港-复星证券",
+      "name": "复星证券（星财富）",
+      "enName": "星财富",
+      "logo": "",
+      "abbr": "复",
+      "brandColor": "#1263c2",
+      "badge": "港美免佣",
+      "badgeAccent": true,
+      "metricMain": "终生免佣",
+      "metricSub": "美债 0 费用 · SFC AAF432",
+      "summary": "复星国际全资持牌香港券商，支持港美股与美债，需香港/海外银行卡入金 1 万港币激活",
+      "statusText": "需海外 IP + 港卡",
+      "statusActive": true,
+      "tags": [
+        "hk",
+        "zero-comm"
+      ],
+      "modalTitle": "咨询「复星证券（星财富）」开户细节",
+      "articleSlug": "fosun"
+    },
+    {
+      "id": "chief",
+      "articleMatch": "02-香港-致富证券",
+      "name": "致富证券 Chief",
+      "enName": "Chief",
+      "logo": "",
+      "abbr": "致",
+      "brandColor": "#994043",
+      "badge": "40年老牌",
+      "metricMain": "美股免佣",
+      "metricSub": "纯港资 SFC 持牌券商",
+      "summary": "1979 年成立的纯港资老牌券商，支持 eDDA 授权或转入 1 万港币激活，稳健可靠",
+      "statusText": "需境外 IP + 港卡",
+      "statusActive": true,
+      "tags": [
+        "hk",
+        "zero-comm"
+      ],
+      "modalTitle": "咨询「致富证券 Chief」开户细节",
+      "articleSlug": "chief"
+    },
+    {
+      "id": "gigamoney",
+      "articleMatch": "03- 香港腾达证券",
+      "name": "腾达证券 GigaMoney",
+      "enName": "GigaMoney",
+      "logo": "",
+      "abbr": "G",
+      "brandColor": "#03677c",
+      "badge": "内地直连",
+      "badgeAccent": true,
+      "metricMain": "港美股免佣",
+      "metricSub": "SFC 持牌 AAB856",
+      "summary": "支持内地直接申请无需境外网络，覆盖港股、美股、ETF 与美股期权，需本人香港卡出入金",
+      "statusText": "内地可申请 + 港卡",
+      "statusActive": true,
+      "tags": [
+        "hk",
+        "zero-comm",
+        "mainland-direct"
+      ],
+      "modalTitle": "咨询「腾达证券 GigaMoney」开户细节",
+      "articleSlug": "gigamoney"
+    },
+    {
+      "id": "usmart-hk",
+      "articleMatch": "04- 香港盈立证券",
+      "name": "盈立证券 uSMART（香港）",
+      "enName": "uSMART HK",
+      "logo": "",
+      "abbr": "U",
+      "brandColor": "#ed7723",
+      "badge": "周大福旗下",
+      "metricMain": "港美股主力",
+      "metricSub": "香港 SFC 持牌主体",
+      "summary": "周大福旗下持牌券商，支持多品种交易，需境外网络注册并由同名香港银行卡入金 1 万港币",
+      "statusText": "需境外 IP + 港卡",
+      "statusActive": true,
+      "tags": [
+        "hk"
+      ],
+      "modalTitle": "咨询「盈立证券（香港）」开户细节",
+      "articleSlug": "usmart-hk"
+    },
+    {
+      "id": "usmart-sg",
+      "articleMatch": "05- 新加坡-盈立证券",
+      "name": "盈立证券 uSMART（新加坡）",
+      "enName": "uSMART SG",
+      "logo": "",
+      "abbr": "U",
+      "brandColor": "#d96b18",
+      "badge": "MAS 监管",
+      "metricMain": "多市场覆盖",
+      "metricSub": "支持港股 / 美股 / 日股",
+      "summary": "受新加坡金融管理局（MAS）监管，适合希望配置日股、美股及新加坡主体的投资者",
+      "statusText": "需境外 IP · App 申请",
+      "statusActive": true,
+      "tags": [
+        "overseas"
+      ],
+      "modalTitle": "咨询「盈立证券（新加坡）」开户细节",
+      "articleSlug": "usmart-sg"
+    },
+    {
+      "id": "ibkr",
+      "articleMatch": "10-美国-盈透证券",
+      "name": "盈透证券 IBKR",
+      "enName": "IBKR",
+      "logo": "",
+      "abbr": "IB",
+      "brandColor": "#ce2830",
+      "badge": "无 CRS 交换",
+      "metricMain": "美股低费率",
+      "metricSub": "美国本土老牌券商",
+      "summary": "全球知名美国本土券商，覆盖全球市场、汇率点差低且不参与 CRS，需真实境外工作/生活证明",
+      "statusText": "需境外工作/生活证明",
+      "statusActive": false,
+      "tags": [
+        "overseas"
+      ],
+      "modalTitle": "咨询「盈透证券 IBKR」开户细节",
+      "articleSlug": "ibkr"
+    }
+  ],
+  "scenarios": [
+    {
+      "kicker": "01 · 新手入门零成本",
+      "title": "零管理费传统行 + 数字银行",
+      "description": "赴港优先搭配「中银 / 恒生 + 众安银行」，免管理费且兼顾跨境互转与备用卡需求。",
+      "ctaLabel": "筛选免管理费银行 →",
+      "jumpTarget": "bank:zero-fee"
+    },
+    {
+      "kicker": "02 · 港美股低费率投资",
+      "title": "港卡搭配免佣持牌券商",
+      "description": "已有香港银行卡后，对照复星、致富、腾达等免佣券商的激活门槛与交易品种，降低长期交易成本。",
+      "ctaLabel": "筛选免佣券商矩阵 →",
+      "jumpTarget": "broker:zero-comm"
+    },
+    {
+      "kicker": "03 · 人在内地远程办理",
+      "title": "内地见证开立香港 / 新加坡账户",
+      "description": "近期不方便赴港但满足 50 万～100 万资产门槛，可看汇丰卓越、渣打优先与星展丰盛内地见证方案。",
+      "ctaLabel": "筛选内地见证银行 →",
+      "jumpTarget": "bank:mainland"
+    }
+  ],
+  "faqItems": [
+    {
+      "question": "现在去香港开哪张银行卡最容易、且没有管理费？",
+      "lead": "可先对比中银香港、恒生银行基础账户和众安银行的办理方式与费用条件。",
+      "detail": "开户审核与费用豁免是两件事。请按账户类型核对最新收费表，确认是否需要维持指定余额。",
+      "open": true,
+      "action": {
+        "type": "matrix",
+        "tab": "bank",
+        "filter": "zero-fee",
+        "label": "筛选免管理费银行 →"
+      }
+    },
+    {
+      "question": "内地暂时不方便赴港，还能办理境外银行卡吗？",
+      "lead": "可以，但需要通过“内地见证开户”，通常有明确的资金存放门槛。",
+      "detail": "目前可远程见证的主流方案包括：汇丰卓越理财（50 万人民币）、渣打优先理财（50 万人民币，可开香港/新加坡）以及星展丰盛理财（100 万人民币，可开新加坡/香港），适合资金量达标且不想专门跑一趟的人群。",
+      "action": {
+        "type": "matrix",
+        "tab": "bank",
+        "filter": "mainland",
+        "label": "查看支持内地见证的银行 →"
+      }
+    },
+    {
+      "question": "从内地汇款到香港账户有哪些常见方式？费用差别大吗？",
+      "lead": "主要有 3 种：跨境支付通（0 费用即时到账）、同银行集团跨境互转（通常免费）以及传统 SWIFT 电汇。",
+      "detail": "自 2025 年跨境支付通上线后，内地与香港之间日常转账已经支持 0 费用即时到账；若涉及大额或非参与银行，则可使用传统 SWIFT 电汇或同集团同名互转（如内地中行到中银香港）。",
+      "action": {
+        "type": "topic",
+        "slug": "transfers",
+        "label": "查看跨境汇款详细攻略 →"
+      }
+    },
+    {
+      "question": "内地居民开通港美股券商账户需要准备什么？",
+      "lead": "先有一张本人名下的香港或海外银行卡，再核对目标券商的网络、身份及入金要求。",
+      "detail": "香港持牌券商（如复星、致富、盈立、腾达）普遍要求通过同名香港银行卡完成出入金或 1 万港币激活；美国本土券商（如盈透 IBKR）则需要真实境外工作或生活证明。开户前建议先对照每篇实测指南确认最新条件。",
+      "action": {
+        "type": "matrix",
+        "tab": "broker",
+        "filter": "all",
+        "label": "查看合规券商对比矩阵 →"
+      }
+    },
+    {
+      "question": "境外开户与投资港美股，有哪些合规和税务风险必须提前知道？",
+      "lead": "核心关注两件事：资金汇出时的外汇用途规定，以及 CRS 共同申报准则下的涉税信息交换。",
+      "detail": "香港与新加坡均参与 CRS，符合条件的账户信息会按机制交换回中国内地税务机关；而境内购汇与跨境汇款也有明确用途限制。建议在资金出海前先读完站内的外汇限制与 CRS 基础科普。",
+      "action": {
+        "type": "topic",
+        "slug": "compliance",
+        "label": "阅读跨境合规基础 →"
+      }
+    },
+    {
+      "question": "本站攻略或添加微信咨询会收取额外费用吗？",
+      "lead": "完全免费。所有开户操作与资金往来均直接通过持牌银行或券商官方 App 完成，本站不经手任何资金。",
+      "detail": "部分持牌券商官方推广链接可能包含渠道合作奖励，不会增加你的交易佣金，反而通常可同步享受官方迎新活动。如需核对材料或初步评估开户顺序，可直接点击页面右上角咨询。",
+      "action": {
+        "type": "wechat",
+        "title": "1对1 开户咨询与材料清单",
+        "label": "免费领取核对清单 →"
+      }
+    }
+  ],
+  "changelogItems": [
+    {
+      "date": "2026-12-11",
+      "tag": "全站",
+      "accent": true,
+      "text": "全新改版 xiaowan.hk 极简指南界面，整合 7 家境外银行、6 家持牌券商及跨境汇款、合规专题对比矩阵。"
+    },
+    {
+      "date": "2026-12-02",
+      "tag": "银行",
+      "text": "补充恒生银行 2026 App 自助开户说明与汇丰香港 HSBC One 内地预审 90 天到港激活要点。"
+    },
+    {
+      "date": "2026-11-26",
+      "tag": "券商",
+      "accent": true,
+      "text": "整理复星证券、致富证券、腾达证券、盈立（香港/新加坡）及盈透 IBKR 最新开户门槛与要求。"
+    },
+    {
+      "date": "2026-05-18",
+      "tag": "汇款",
+      "text": "更新「跨境支付通」内地至香港 0 费用即时到账参与银行清单及限额说明。"
+    }
+  ],
+  "seo": {
+    "title": "境外银行卡与港美股券商开户指南｜跨境小万",
+    "description": "对比香港、新加坡及澳门银行的办理方式、开户门槛和管理费，查看港美股券商开户攻略，按需求查找汇款流程、合规专题与材料清单。"
+  },
+  "actions": [
+    {
+      "title": "按条件选机构 →",
+      "target": "quiz"
+    },
+    {
+      "title": "直接看对比 ↓",
+      "target": "#matrix"
+    },
+    {
+      "title": "新手入门 ↗",
+      "target": "guide"
+    }
+  ],
+  "paths": [
+    {
+      "title": "先办境外银行卡",
+      "target": "bank:all",
+      "description": "比较办理方式、资金门槛与管理费"
+    },
+    {
+      "title": "再开港美股券商",
+      "target": "broker:all",
+      "description": "按交易市场和开户要求筛选券商"
+    },
+    {
+      "title": "汇款、合规与出海工具",
+      "target": "#guides",
+      "description": "查看汇款流程、税务基础和常用工具"
+    }
+  ],
+  "guides": [
+    {
+      "title": "跨境汇款实操",
+      "items": [
+        {
+          "title": "传统 SWIFT 跨境汇款",
+          "target": "doc:swift"
+        },
+        {
+          "title": "跨境支付通",
+          "target": "doc:zft"
+        },
+        {
+          "title": "进入专题 →",
+          "target": "topic:transfers"
+        }
+      ]
+    },
+    {
+      "title": "合规与税务基础",
+      "items": [
+        {
+          "title": "外汇限制",
+          "target": "doc:fx-rules"
+        },
+        {
+          "title": "CRS 共同申报准则",
+          "target": "doc:crs"
+        },
+        {
+          "title": "进入专题 →",
+          "target": "topic:compliance"
+        }
+      ]
+    },
+    {
+      "title": "出海工具",
+      "items": [
+        {
+          "title": "美区 Apple ID 注册与 App Store 切换",
+          "target": "doc:appleid"
+        },
+        {
+          "title": "开户条件筛选",
+          "target": "quiz"
+        },
+        {
+          "title": "开户材料核对清单",
+          "target": "wechat"
+        },
+        {
+          "title": "完整入门指南 →",
+          "target": "guide"
+        }
+      ]
+    }
+  ]
+}

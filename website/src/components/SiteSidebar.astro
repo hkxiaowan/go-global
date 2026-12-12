@@ -1,0 +1,92 @@
+---
+import { topics } from '../lib/topics';
+import { sidebarLabel } from '../lib/sidebar.mjs';
+import type { articles } from '../lib/articles';
+
+interface Props {
+  entries: Awaited<ReturnType<typeof articles>>;
+  currentPath: string;
+}
+
+const { entries, currentPath } = Astro.props;
+
+const groups = topics.map(topic => ({
+  topic,
+  items: entries
+    .filter(article => article.category === topic.directory)
+    .map(article => ({
+      label: sidebarLabel(article.entry.id),
+      href: article.href,
+    })),
+}));
+---
+
+<!-- 移动端折叠目录 -->
+<details class="mobile-doc-nav">
+  <summary>
+    <span>专题与攻略导航</span>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m6 9 6 6 6-6"></path>
+    </svg>
+  </summary>
+  <div class="mobile-doc-nav-body">
+    {groups.map(({ topic, items }) => (
+      <div class="sidebar-group">
+        <a
+          class="sidebar-group-title"
+          href={topic.href}
+          aria-current={currentPath === topic.href ? 'page' : undefined}
+        >
+          <span>{topic.title}</span>
+          <span class="tabular-nums" style="font-size: 0.7rem; color: var(--text-faint);">{items.length}</span>
+        </a>
+        {items.length > 0 && (
+          <ul class="sidebar-list">
+            {items.map(item => (
+              <li>
+                <a
+                  class="sidebar-link"
+                  href={item.href}
+                  aria-current={currentPath === item.href ? 'page' : undefined}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    ))}
+  </div>
+</details>
+
+<!-- 桌面端粘性左侧栏 -->
+<aside class="doc-sidebar" aria-label="专题目录">
+  {groups.map(({ topic, items }) => (
+    <div class="sidebar-group">
+      <a
+        class="sidebar-group-title"
+        href={topic.href}
+        aria-current={currentPath === topic.href ? 'page' : undefined}
+      >
+        <span>{topic.title}</span>
+        <span class="tabular-nums" style="font-size: 0.7rem; color: var(--text-faint);">{items.length}</span>
+      </a>
+      {items.length > 0 && (
+        <ul class="sidebar-list">
+          {items.map(item => (
+            <li>
+              <a
+                class="sidebar-link"
+                href={item.href}
+                aria-current={currentPath === item.href ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  ))}
+</aside>

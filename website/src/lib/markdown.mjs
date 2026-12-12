@@ -2,11 +2,11 @@ import { globSync, readFileSync } from 'node:fs';
 import { dirname, basename, posix, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseFrontmatter } from '@astrojs/internal-helpers/frontmatter';
-import { articleSlug, articleURL, categories, isPublic, isRepositoryFile, patterns, repository } from './publishing.mjs';
+import { articleSlug, articleURL, categories, previewablePage, isPublic, isRepositoryFile, patterns, repository, siteURL } from './publishing.mjs';
 
 // Hold this email screenshot until a public version has been reviewed.
 const withheldImages = new Set([
-  '02- 港美股券商账户/05- 新加坡-盈立证券 uSAMRT SG/images/08.png',
+  '02- 港美股券商账户/05- 新加坡-盈立证券 uSMART-SG/images/08.png',
 ]);
 const vaultProjectPrefix = '01-项目库/06- go-global/';
 const imagePattern = /\.(avif|gif|jpe?g|png|webp)$/i;
@@ -40,7 +40,7 @@ export function markdownLinks(base) {
   return ({ fileURL, data }) => {
     if (!fileURL) return;
     const source = relative(repository, fileURLToPath(fileURL));
-    if ((source !== 'README.md' && !isPublic(source, data.astro.frontmatter)) || !isRepositoryFile(source)) {
+    if ((source !== 'README.md' && !isPublic(source, data.astro.frontmatter) && !(process.env.NODE_ENV === 'development' && previewablePage(source, data.astro.frontmatter))) || !isRepositoryFile(source)) {
       return { name: 'exclude-private-content', before(root, ctx) { ctx.setField(root, 'children', []); } };
     }
     let articles;
@@ -53,6 +53,9 @@ export function markdownLinks(base) {
     function link(target, wiki = false) {
       if (external.test(target)) return /^(https?:|mailto:|tel:|\/\/)/i.test(target) ? target : undefined;
       if (target.startsWith('#')) return target;
+      if (!wiki && target.startsWith('/')) {
+        return siteURL(base, target.replace(/^\/+/, ''));
+      }
       const parts = /^([^?#]*)(.*)$/.exec(target);
       const [, path, suffix] = parts;
       if (!wiki && !/\.md$/i.test(decode(path))) return undefined;
@@ -81,8 +84,15 @@ export function markdownLinks(base) {
       return found && posix.relative(dirname(source), found);
     }
 
+    let removedLeadingH1 = false;
     return {
       name: 'publish-markdown-links',
+      heading(node, ctx) {
+        if (!removedLeadingH1 && node.depth === 1) {
+          removedLeadingH1 = true;
+          ctx.removeNode(node);
+        }
+      },
       html(node, ctx) {
         // Preserve imported WordPress anchors and line breaks.
         if (!/^(?:<a name="[^"<>]*">(?:<\/a>)?|<\/a>|<br\s*\/?>)$/i.test(node.value.trim())) {

@@ -1,20 +1,16 @@
-import starlight from '@astrojs/starlight';
 import { defineConfig } from 'astro/config';
 import { satteri } from '@astrojs/markdown-satteri';
 import { markdownLinks } from './src/lib/markdown.mjs';
+import { cloudflareRedirects } from './src/lib/redirects.mjs';
 
 const base = process.env.SITE_BASE ?? '/go-global';
+const site = process.env.SITE_URL ?? 'https://xiaowan.hk';
 
 export default defineConfig({
-  site: process.env.SITE_URL ?? 'https://hkxiaowan.github.io',
+  site,
   base,
   trailingSlash: 'always',
-  integrations: [starlight({
-    title: '跨境小万',
-    components: { Sidebar: './src/components/DocumentSidebar.astro' },
-    defaultLocale: 'root',
-    locales: { root: { label: '简体中文', lang: 'zh-CN' } },
-  })],
+  integrations: [cloudflareRedirects(base, site)],
   devToolbar: { enabled: false },
   markdown: {
     processor: satteri({ mdastPlugins: [markdownLinks(base)] }),

@@ -1,4 +1,5 @@
 ---
+slug: ibkr
 accountOpening:
   highlights:
     - 美国知名券商
@@ -7,6 +8,8 @@ accountOpening:
     - "需真实境外工作或生活证明"
     - "需境外银行卡"
     - 需科学网络
+seoTitle: 盈透证券 IBKR 注册与开户指南｜跨境小万
+description: 整理内地用户申请盈透证券账户时需要了解的条件，按图文步骤查看账号创建、账户类型选择和个人信息填写。
 ---
 
 # 2026 IBKR 盈透证券开户指南
