@@ -44,7 +44,15 @@ export async function getStaticPaths() {
 
 const { article, allEntries, prevArticle, nextArticle, relatedArticles, bankLinks, brokerLinks } = Astro.props;
 const { Content, headings } = await render(article.entry);
-const tocHeadings = headings.filter(h => h.depth === 2 || h.depth === 3);
+const tocHeadings = (() => {
+  let currentH2 = "";
+  return headings
+    .filter(h => h.depth === 2 || h.depth === 3)
+    .map(h => {
+      if (h.depth === 2) currentH2 = h.slug;
+      return { ...h, parentSlug: h.depth === 3 ? currentH2 : h.slug };
+    });
+})();
 const isBlog = article.category === blogDirectory;
 const posts = columns(allEntries);
 const post = isBlog ? (posts.find(p => p.slug === article.slug) ?? columns([article])[0]) : undefined;
@@ -227,11 +235,15 @@ const jsonLd = [
         <p class="toc-title">本页目录</p>
         <ul class="toc-list">
           {tocHeadings.map(heading => (
-            <li>
+            <li
+              class:list={[{ 'is-collapsed': heading.depth === 3 && Boolean(heading.parentSlug) }]}
+              data-toc-item={heading.depth === 3 ? heading.parentSlug : undefined}
+            >
               <a
                 class:list={['toc-link', { 'depth-3': heading.depth === 3 }]}
                 href={`#${heading.slug}`}
                 data-toc-link={heading.slug}
+                data-toc-group={heading.parentSlug}
               >
                 {heading.text}
               </a>
@@ -254,11 +266,17 @@ const jsonLd = [
           const heading = atEnd ? targets.at(-1) : targets.findLast(el => el.getBoundingClientRect().top <= 112);
           if (heading === current) return;
           current = heading;
+          const activeLink = links.find(link => link.dataset.tocLink === heading?.id);
+          const activeGroup = activeLink?.dataset.tocGroup || "";
           links.forEach(link => {
             const active = link.dataset.tocLink === heading?.id;
             link.classList.toggle('is-active', active);
             if (active) link.setAttribute('aria-current', 'location');
             else link.removeAttribute('aria-current');
+          });
+          document.querySelectorAll("[data-toc-item]").forEach(item => {
+            const group = item.getAttribute("data-toc-item") || "";
+            item.classList.toggle("is-collapsed", Boolean(group) && group !== activeGroup);
           });
         }
         window.addEventListener('scroll', update, { passive: true });

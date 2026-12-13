@@ -10,5 +10,5 @@ const summaries = [
 
 export const topics = [categories[0], categories[1], categories[3], categories[2], categories[4]].map((category, index) => {
   const topic = summaries[index];
-  return { ...category, ...topic, href: siteURL(import.meta.env.BASE_URL, 'topics/' + topic.slug + '/') };
+  return { ...category, ...topic, href: siteURL(import.meta.env.BASE_URL, topic.slug + '/') };
 });

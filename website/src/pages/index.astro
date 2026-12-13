@@ -35,13 +35,13 @@ function resolveArticle(item: MatrixItem) {
 const resolvedBanks = bankMatrix.map(item => ({
   ...item,
   logoSrc: institutionLogo(item.logo),
-  href: resolveArticle(item)?.href ?? siteURL(base, 'topics/banking/'),
+  href: resolveArticle(item)?.href ?? siteURL(base, 'banking/'),
 }));
 
 const resolvedBrokers = brokerMatrix.map(item => ({
   ...item,
   logoSrc: institutionLogo(item.logo),
-  href: resolveArticle(item)?.href ?? siteURL(base, 'topics/brokers/'),
+  href: resolveArticle(item)?.href ?? siteURL(base, 'brokers/'),
 }));
 
 function destination(target: string) {
@@ -71,8 +71,16 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
     {
+      '@type': 'Organization',
+      '@id': 'https://xiaowan.hk/#organization',
+      name: siteMeta.brand,
+      url: 'https://xiaowan.hk/',
+      description,
+    },
+    {
       '@type': 'WebSite',
       '@id': 'https://xiaowan.hk/#website',
+      publisher: { '@id': 'https://xiaowan.hk/#organization' },
       url: 'https://xiaowan.hk/',
       name: siteTitle,
       description,
@@ -292,7 +300,7 @@ const jsonLd = {
               })()}
               {item.action?.type === 'topic' && (
                 <a
-                  href={siteURL(base, `topics/${item.action.slug}/`)}
+                  href={siteURL(base, `${item.action.slug}/`)}
                   class="text-link text-link-accent"
                 >
                   {item.action.label}

@@ -1,5 +1,5 @@
 ---
-title: 不能出境，怎么办理境外银行卡？
+title: 不能去香港，怎么办理境外银行卡？
 column: {"topic":"banking","published":"2026-12-13","featured":true,"takeaway":"把问题拆成申请、身份核验和领卡三个环节。先向银行说明自己所在的城市和能提供的证件，确认哪些步骤必须本人到场，再决定要不要提交申请。","tags":["境外银行卡","远程申请"],"guides":["hsbc","bochk"]}
 seoTitle: 不能出境，怎么办理境外银行卡？申请前的三项核对｜跨境小万
 slug: blog/remote-banking

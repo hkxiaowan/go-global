@@ -3,7 +3,6 @@ title: 美股投资必须搞懂的 7 个基础概念
 column: {"topic":"brokers","published":"2026-12-13","featured":false,"takeaway":"","tags":[],"guides":[]}
 slug: blog/us-stock-beginner-guide
 updatedAt: 2026-12-13
-draft: true
 ---
 
 ---

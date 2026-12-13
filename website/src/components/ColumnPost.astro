@@ -5,7 +5,7 @@ import { topics } from '../lib/topics';
 import ColumnList from './ColumnList.astro';
 interface Props {
   post: Post; posts: Post[]; entries: Entries; author: string;
-  headings: {depth:number;slug:string;text:string}[];
+  headings: {depth:number;slug:string;text:string;parentSlug?:string}[];
 }
 const { post, posts, entries, headings, author } = Astro.props;
 const guides = post.column.guides.flatMap(slug => entries.filter(a => a.slug === slug && topics.some(t => t.directory === a.category)));
@@ -40,8 +40,8 @@ const related = posts.filter(p => p.slug !== post.slug && p.topic.slug === post.
     <aside>
       {headings.length > 0 && <nav class="outline" aria-label="本页目录">
         <h2 class="toc-title">本页目录</h2>
-        <ul class="toc-list">{headings.map(h => <li>
-          <a class:list={['toc-link',{'depth-3':h.depth===3}]} data-toc-link={h.slug} href={'#'+h.slug}>{h.text}</a>
+        <ul class="toc-list">{headings.map(h => <li class:list={[{'is-collapsed':h.depth===3 && Boolean(h.parentSlug)}]} data-toc-item={h.depth===3 ? h.parentSlug : undefined}>
+          <a class:list={['toc-link',{'depth-3':h.depth===3}]} data-toc-link={h.slug} data-toc-group={h.parentSlug || h.slug} href={'#'+h.slug}>{h.text}</a>
         </li>)}</ul>
       </nav>}
       {guides.length > 0 && <nav class="manuals">

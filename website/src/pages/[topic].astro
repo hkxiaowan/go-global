@@ -1,13 +1,13 @@
 ---
-import ColumnList from '../../components/ColumnList.astro';
-import { columns } from '../../lib/blog';
-import SiteLayout from '../../layouts/SiteLayout.astro';
-import SiteSidebar from '../../components/SiteSidebar.astro';
-import { articles } from '../../lib/articles';
-import { topics } from '../../lib/topics';
-import { readTopicReadme } from '../../lib/topic-readme';
-import { siteURL } from '../../lib/publishing.mjs';
-import { siteMeta } from '../../data/site-data';
+import ColumnList from '../components/ColumnList.astro';
+import { columns } from '../lib/blog';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import SiteSidebar from '../components/SiteSidebar.astro';
+import { articles } from '../lib/articles';
+import { topics } from '../lib/topics';
+import { readTopicReadme } from '../lib/topic-readme';
+import { siteURL } from '../lib/publishing.mjs';
+import { siteMeta } from '../data/site-data';
 
 export async function getStaticPaths() {
   const allEntries = await articles();

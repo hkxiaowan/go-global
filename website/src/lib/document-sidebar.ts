@@ -2,7 +2,7 @@ import type { articles } from './articles';
 import { articleURL, categories } from './publishing.mjs';
 import { sidebarLabel } from './sidebar.mjs';
 
-export const bankingOverviewPath = '/topics/banking/';
+export const bankingOverviewPath = '/banking/';
 
 export function documentSidebar(entries: Awaited<ReturnType<typeof articles>>) {
   return [

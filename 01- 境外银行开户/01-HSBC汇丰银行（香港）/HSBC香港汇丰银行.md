@@ -1,5 +1,5 @@
 ---
-title: 汇丰银行开户攻略
+title: 汇丰银行开户
 seoTitle: 汇丰香港开户攻略：HSBC One 与卓越理财｜跨境小万
 slug: hsbc
 description: 比较汇丰 One 和卓越理财的开户方式与材料要求，按步骤查看 HSBC HK App 申请、赴港激活、银行卡申领和转账设置。

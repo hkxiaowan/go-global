@@ -18,27 +18,27 @@
   "navItems": [
     {
       "label": "银行攻略",
-      "href": "topics/banking/",
+      "href": "banking/",
       "navKey": "banking"
     },
     {
       "label": "券商对比",
-      "href": "topics/brokers/",
+      "href": "brokers/",
       "navKey": "brokers"
     },
     {
       "label": "跨境汇款",
-      "href": "topics/transfers/",
+      "href": "transfers/",
       "navKey": "transfers"
     },
     {
       "label": "跨境合规",
-      "href": "topics/compliance/",
+      "href": "compliance/",
       "navKey": "compliance"
     },
     {
       "label": "出海工具",
-      "href": "topics/tools/",
+      "href": "tools/",
       "navKey": "tools"
     },
     {
@@ -50,6 +50,6 @@
   "footerDisclaimer": "免责声明：本站（xiaowan.hk）为个人实测经验与公开资料整理平台，不构成任何投资建议，亦非持牌金融机构或有偿代办中介。所有开户流程与资金往来均直接于各持牌银行或受监管券商官方平台完成，具体门槛、费率与审核标准以机构最新官方说明为准。",
   "copyright": "© 2026 xiaowan.hk · 跨境小万. All rights reserved.",
   "showVideoSection": false,
-  "gaMeasurementId": "",
+  "gaMeasurementId": "G-XFNRP74C0L",
   "googleSiteVerification": ""
 }
