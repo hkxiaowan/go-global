@@ -1,4 +1,6 @@
 ---
+import ColumnList from '../../components/ColumnList.astro';
+import { columns } from '../../lib/blog';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import SiteSidebar from '../../components/SiteSidebar.astro';
 import { articles } from '../../lib/articles';
@@ -122,6 +124,7 @@ const activeNav = topic.slug as 'banking' | 'brokers' | 'transfers' | 'complianc
         </section>
       ))}
 
+      <ColumnList title="相关专栏" posts={columns(allEntries).filter(p => p.topic.slug === topic.slug).slice(0,4)} />
       {topic?.slug !== 'tools' && (
         <div class="article-footer-cta">
           <div>

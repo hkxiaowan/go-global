@@ -52,5 +52,14 @@
     "category": "券商",
     "note": "",
     "updatedAt": "2026-12-12"
+  },
+  {
+    "id": "link-1797080929205",
+    "slug": "bbae",
+    "label": "必备证券",
+    "targetUrl": "https://landing.bbae.com/m/h5/new-user-reward-v4?lang=zh-CN&f=invite&referral=NRY3TM",
+    "category": "券商",
+    "note": "NRY3TM",
+    "updatedAt": "2026-12-12"
   }
 ]

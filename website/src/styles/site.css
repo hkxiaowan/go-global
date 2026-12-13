@@ -1572,22 +1572,34 @@ html.dark .icon-moon { display: none; }
   }
 }
 
-.sidebar-group {
-  margin-bottom: 1.35rem;
-}
-
-.sidebar-group-title {
+.sidebar-group { margin-bottom: .5rem; }
+.sidebar-group > summary {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  font-size: 0.76rem;
-  font-weight: 650;
-  letter-spacing: 0.03em;
-  color: var(--text);
-  padding: 0.25rem 0.6rem;
-  border-radius: 0.45rem;
-  margin-bottom: 0.35rem;
+  list-style: none;
+  cursor: pointer;
+  border-radius: .5rem;
 }
+.sidebar-group > summary::-webkit-details-marker { display: none; }
+.sidebar-group-title {
+  flex: 1;
+  padding: .55rem .6rem;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--text);
+  border-radius: .45rem;
+}
+.sidebar-toggle {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .68rem .4rem;
+  color: var(--text-muted);
+  font-size: 12px;
+  border-radius: .45rem;
+}
+.sidebar-toggle:hover { color: var(--accent-text); background: var(--bg-subtle); }
+.sidebar-group[open] > summary .sidebar-toggle svg { transform: rotate(90deg); }
 
 .sidebar-group-title:hover,
 .sidebar-group-title[aria-current="page"] {
@@ -1597,8 +1609,9 @@ html.dark .icon-moon { display: none; }
 
 .sidebar-list {
   list-style: none;
-  margin: 0;
-  padding: 0;
+  margin: .15rem 0 .85rem 1rem;
+  padding: 0 0 0 .55rem;
+  border-left: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
@@ -1741,20 +1754,27 @@ html.dark .icon-moon { display: none; }
 
 .toc-link {
   display: block;
-  font-size: 0.78rem;
-  line-height: 1.45;
-  color: var(--text-muted);
+  font-size: 14px;
+  font-weight: 550;
+  line-height: 1.5;
+  color: var(--text);
   transition: color 0.15s ease;
 }
 
 .toc-link.depth-3 {
-  padding-left: 0.7rem;
-  font-size: 0.75rem;
+  padding-left: 16px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-muted);
 }
 
-.toc-link:hover,
+.toc-link:hover, .toc-link.is-active { color: var(--accent-text); }
 .toc-link.is-active {
-  color: var(--accent-text);
+  position: relative;
+}
+.toc-link.is-active::before {
+  content: ""; position: absolute; inset: 2px auto 2px calc(-.8rem - 1px);
+  width: 2px; background: currentColor;
 }
 
 /* Markdown 正文 Prose 排版 */

@@ -2,6 +2,8 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { resolveRepoRoot } from '../lib/git-dates';
+import ColumnList from '../components/ColumnList.astro';
+import { columns, featured } from '../lib/blog';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import { articles } from '../lib/articles';
 import { topics } from '../lib/topics';
@@ -226,6 +228,7 @@ const jsonLd = {
 
   </section>
 
+  <ColumnList posts={featured(columns(allArticles))} mode="home" title="小万专栏" />
   <section id="guides" class="container">
     <h2>跨境实用指南</h2>
     <div class="home-guides-grid">

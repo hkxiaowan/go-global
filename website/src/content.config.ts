@@ -11,7 +11,14 @@ const loader = glob({
 
 export const collections = {
   articles: defineCollection({
-    schema: z.object({
+    schema: ({ image }) => z.object({
+      column: z.object({
+        topic: z.enum(['banking', 'brokers', 'transfers', 'compliance', 'tools']),
+        published: z.string(), featured: z.boolean(), takeaway: z.string(),
+        tags: z.array(z.string()), guides: z.array(z.string()),
+      }).optional(),
+      columnCover: image().optional(),
+      summary: z.string().optional(),
       template: z.string().optional(),
       seoTitle: z.string().optional(),
       title: z.string().optional(),

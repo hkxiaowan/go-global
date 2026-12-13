@@ -1,0 +1,78 @@
+---
+import { Image } from 'astro:assets';
+import { blogHref, type Post, type Entries } from '../lib/blog';
+import { topics } from '../lib/topics';
+import ColumnList from './ColumnList.astro';
+interface Props {
+  post: Post; posts: Post[]; entries: Entries; author: string;
+  headings: {depth:number;slug:string;text:string}[];
+}
+const { post, posts, entries, headings, author } = Astro.props;
+const guides = post.column.guides.flatMap(slug => entries.filter(a => a.slug === slug && topics.some(t => t.directory === a.category)));
+const related = posts.filter(p => p.slug !== post.slug && p.topic.slug === post.topic.slug).slice(0,3);
+---
+<div class="container reading">
+  <nav class="breadcrumb">
+    <a href={import.meta.env.BASE_URL}>首页</a> / <a href={blogHref}>小万专栏</a> /
+    <a href={blogHref + '?topic=' + post.topic.slug}>{post.topic.title}</a>
+  </nav>
+  <div class="spread">
+    <article>
+      {post.entry.data.draft && <p class="badge">本地草稿预览</p>}
+      <h1>{post.title}</h1>
+      <div class="byline">
+        <span>{author}</span><time datetime={post.date}>{post.date}</time>
+        {post.updated !== post.date && <time datetime={post.updated}>更新于 {post.updated}</time>}
+        <span>{post.minutes} 分钟阅读</span>
+      </div>
+      {post.cover && <Image class="cover" src={post.cover} alt="" width={1100} />}
+      {headings.length > 0 && <details class="compact">
+        <summary>本页目录</summary>
+        {headings.map(h => <a class:list={['toc-link',{'depth-3':h.depth===3}]} href={'#'+h.slug}>{h.text}</a>)}
+      </details>}
+      {post.column.takeaway && <div class="takeaway"><strong>先说结论</strong><p>{post.column.takeaway}</p></div>}
+      <div class="prose"><slot /></div>
+      <div class="tags">{post.column.tags.map(t => <span>#{t}</span>)}</div>
+      <div class="end"><a href={post.topic.href}>查看{post.topic.title}专题 →</a>
+        <button class="btn btn-secondary btn-sm" data-open-wechat={post.title}>联系{author}</button>
+      </div>
+    </article>
+    <aside>
+      {headings.length > 0 && <nav class="outline" aria-label="本页目录">
+        <h2 class="toc-title">本页目录</h2>
+        <ul class="toc-list">{headings.map(h => <li>
+          <a class:list={['toc-link',{'depth-3':h.depth===3}]} data-toc-link={h.slug} href={'#'+h.slug}>{h.text}</a>
+        </li>)}</ul>
+      </nav>}
+      {guides.length > 0 && <nav class="manuals">
+        <h2 class="toc-title">相关攻略</h2>
+        {guides.map(a => <a href={a.href}>{a.title} →</a>)}
+      </nav>}
+    </aside>
+  </div>
+  <ColumnList title="延伸阅读" posts={related} />
+</div>
+<style>
+  .reading { max-width:1080px; padding-block:2rem 4rem; }
+  .spread { display:grid; grid-template-columns:minmax(0,740px) 240px; gap:clamp(2rem,5vw,5rem); }
+  article { min-width:0; }
+  h1 { margin:.5rem 0 1rem; font-size:clamp(1.75rem,3.5vw,2.125rem); text-wrap:balance; line-height:1.35; letter-spacing:-.025em; overflow-wrap:anywhere; }
+  .byline,.tags,.end { display:flex; flex-wrap:wrap; gap:.5rem 1rem; align-items:center; color:var(--text-muted); font-size:.9rem; }
+  .tags { margin-block:2rem; }
+  .end { justify-content:space-between; border-top:1px solid var(--border); padding-top:1.3rem; }
+  .cover { display:block; margin-top:1.8rem; width:100%; height:auto; border-radius:1rem; }
+  .takeaway { background:var(--accent-bg); padding:1.25rem 1.5rem; border-radius:.85rem; margin:2rem 0; line-height:1.8; }
+  .takeaway strong,.manuals a:hover,.end a { color:var(--accent-text); }
+  .takeaway p { margin:.3rem 0 0; white-space:pre-line; }
+  .prose { font-size:17px; line-height:1.85; margin-top:2rem; }
+  aside { position:sticky; top:calc(var(--header-height) + 2rem); max-height:calc(100vh - var(--header-height) - 4rem); overflow:auto; align-self:start; }
+  .manuals { padding:1.1rem; background:var(--bg-subtle); border-radius:.75rem; margin-top:1.8rem; }
+  .manuals a,.compact a { display:block; margin-top:.7rem; font-size:.9rem; }
+  .compact { display:none; margin-top:1.5rem; padding:1rem; background:var(--bg-subtle); border-radius:.6rem; }
+  @media(max-width:960px) {
+    .spread,.compact { display:block; }
+    .reading { max-width:740px; }
+    .outline { display:none; }
+    aside { position:static; max-height:none; }
+  }
+</style>

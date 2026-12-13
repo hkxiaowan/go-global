@@ -1,0 +1,52 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import ColumnList from '../../components/ColumnList.astro';
+import { articles } from '../../lib/articles';
+import { columns } from '../../lib/blog';
+import { topics } from '../../lib/topics';
+import { siteMeta } from '../../data/site-data';
+const entries = await articles();
+const posts = columns(entries);
+const links = (index: number) => entries.filter(a => a.category === topics[index].directory).map(a => ({label:a.title, href:a.href}));
+---
+<SiteLayout title={'小万专栏｜' + siteMeta.brand} activeNav="blog" bankLinks={links(0)} brokerLinks={links(1)}
+  description="从读者的实际问题出发，分享境外银行、港美股券商、跨境汇款、合规与出海工具的经验和选择方法。">
+  <div class="container archive">
+    <nav class="breadcrumb"><a href={import.meta.env.BASE_URL}>首页</a> / 小万专栏</nav>
+    <h1 class="doc-title">小万专栏</h1>
+    <nav aria-label="按专题筛选" class="filters">
+      {[{slug:'', title:'全部'}, ...topics].map(t => (
+        <button type="button" data-filter-topic={t.slug} aria-pressed={!t.slug}>{t.title}</button>
+      ))}
+    </nav>
+    <ColumnList mode="list" posts={posts} />
+    <p id="empty-column" role="status" hidden={posts.length > 0}>这个专题暂时没有专栏文章。</p>
+  </div>
+</SiteLayout>
+<script>
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter-topic]'));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>('[data-post-topic]'));
+  function filter() {
+    const slug = new URLSearchParams(location.search).get('topic');
+    const selected = buttons.some(b => b.dataset.filterTopic === slug) ? slug : '';
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filterTopic === selected)));
+    cards.forEach(c => c.hidden = Boolean(selected && c.dataset.postTopic !== selected));
+    document.getElementById('empty-column')!.hidden = cards.some(c => !c.hidden);
+  }
+  buttons.forEach(b => b.addEventListener('click', () => {
+    const url = new URL(location.href);
+    if (b.dataset.filterTopic) url.searchParams.set('topic', b.dataset.filterTopic);
+    else url.searchParams.delete('topic');
+    history.pushState(null, '', url);
+    filter();
+  }));
+  window.addEventListener('popstate', filter);
+  filter();
+</script>
+<style>
+  .archive { max-width:960px; padding-block:2rem 5rem; min-height:64vh; }
+  .filters { display:flex; gap:.5rem; flex-wrap:wrap; margin-top:1.5rem; }
+  button { font:inherit; font-size:.9rem; cursor:pointer; color:var(--text-secondary); background:var(--bg-subtle); border-radius:2rem; padding:.45rem .9rem; border:1px solid var(--border); }
+  button[aria-pressed=true], button:hover { background:var(--accent-bg); color:var(--accent-text); border-color:currentColor; }
+  #empty-column { color:var(--text-muted); padding:2rem 0; }
+</style>

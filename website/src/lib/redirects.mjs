@@ -29,6 +29,7 @@ export function cloudflareRedirects(base, siteOrigin = 'https://xiaowan.hk') {
 
         const sitemapEntries = [
           { loc: origin + siteURL(base), lastmod: '' },
+          { loc: origin + siteURL(base, 'blog/'), lastmod: '' },
           { loc: origin + siteURL(base, 'guide/'), lastmod: '' },
           ...topicSlugs.map((slug) => ({ loc: origin + siteURL(base, `topics/${slug}/`), lastmod: '' })),
         ];

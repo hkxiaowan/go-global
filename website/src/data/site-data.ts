@@ -5,7 +5,7 @@ import shortLinksJson from './short-links.json';
 export interface NavItemConfig {
   label: string;
   href: string;
-  navKey?: 'home' | 'banking' | 'brokers' | 'transfers' | 'compliance' | 'tools' | 'guide';
+  navKey?: 'home' | 'banking' | 'brokers' | 'transfers' | 'compliance' | 'tools' | 'blog' | 'guide';
 }
 
 export interface SiteSettings {

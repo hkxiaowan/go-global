@@ -1,16 +1,19 @@
 ---
 import { render } from 'astro:content';
+import ColumnList from '../components/ColumnList.astro';
+import ColumnPost from '../components/ColumnPost.astro';
+import { columns } from '../lib/blog';
 import SiteLayout from '../layouts/SiteLayout.astro';
 import SiteSidebar from '../components/SiteSidebar.astro';
 import AccountOpeningCard from '../components/AccountOpeningCard.astro';
 import { articles } from '../lib/articles';
 import { topics } from '../lib/topics';
-import { pageDirectory, siteURL } from '../lib/publishing.mjs';
+import { blogDirectory, pageDirectory, siteURL } from '../lib/publishing.mjs';
 import { siteMeta } from '../data/site-data';
 
 export async function getStaticPaths() {
   const routes = await articles(true, import.meta.env.DEV);
-  const allEntries = routes.filter(item => item.category !== pageDirectory);
+  const allEntries = routes.filter(item => item.category !== pageDirectory && !item.entry.data.draft);
   const bankLinks = allEntries
     .filter(a => a.category === topics[0].directory)
     .map(a => ({ label: a.title, href: a.href }));
@@ -42,15 +45,18 @@ export async function getStaticPaths() {
 const { article, allEntries, prevArticle, nextArticle, relatedArticles, bankLinks, brokerLinks } = Astro.props;
 const { Content, headings } = await render(article.entry);
 const tocHeadings = headings.filter(h => h.depth === 2 || h.depth === 3);
+const isBlog = article.category === blogDirectory;
+const posts = columns(allEntries);
+const post = isBlog ? (posts.find(p => p.slug === article.slug) ?? columns([article])[0]) : undefined;
 const standalone = article.category === pageDirectory;
-const topic = topics.find(t => t.directory === article.category);
+const topic = isBlog ? { title: "小万专栏", href: siteURL(import.meta.env.BASE_URL, "blog/"), slug: "blog" } : topics.find(t => t.directory === article.category);
 const homeHref = siteURL(import.meta.env.BASE_URL);
-const activeNav = topic?.slug as 'banking' | 'brokers' | 'transfers' | 'compliance' | 'tools' | undefined;
+const activeNav = topic?.slug as 'banking' | 'brokers' | 'transfers' | 'compliance' | 'tools' | 'blog' | undefined;
 const authorName = siteMeta.authorName?.trim() || '小万';
 const lastModified = article.lastModified;
 
 const seoDescription = article.entry.data.description?.trim()
-  || (topic ? `${topic.title}实测攻略：${article.title}` : article.title);
+  || post?.summary || (topic ? `${topic.title}实测攻略：${article.title}` : article.title);
 const opening = article.entry.data.accountOpening;
 const hasOpeningCard = Boolean(
   opening && ((opening.highlights?.length ?? 0) > 0 || (opening.requirements?.length ?? 0) > 0),
@@ -61,11 +67,12 @@ const articleAbsUrl = new URL(article.href, siteOrigin).toString();
 const jsonLd = [
   {
     '@context': 'https://schema.org',
-    '@type': 'Article',
+    '@type': isBlog ? 'BlogPosting' : 'Article',
+    ...(post ? { datePublished: post.date } : {}),
     headline: article.title,
     description: seoDescription,
     author: { '@type': 'Person', name: authorName },
-    dateModified: lastModified.iso,
+    dateModified: post?.updated || lastModified.iso,
     mainEntityOfPage: articleAbsUrl,
     publisher: { '@type': 'Organization', name: siteMeta.brand },
   },
@@ -92,7 +99,11 @@ const jsonLd = [
   bankLinks={bankLinks}
   brokerLinks={brokerLinks}
 >
-  {standalone ? (
+  {post ? (
+    <ColumnPost post={post} headings={tocHeadings} author={authorName} entries={allEntries} posts={posts}>
+      <Content />
+    </ColumnPost>
+  ) : standalone ? (
     <article class="standalone">
       {article.entry.data.draft && <p class="badge">本地草稿预览</p>}
       <h1 class="doc-title">{article.title}</h1>
@@ -178,6 +189,7 @@ const jsonLd = [
         </div>
       )}
 
+      <ColumnList title="你可能还想了解" posts={posts.filter(p => p.column.guides.includes(article.slug)).slice(0,3)} />
       {relatedArticles.length > 0 && (
         <section class="related-articles" aria-label="同类推荐">
           <h2>同类推荐</h2>
@@ -235,26 +247,24 @@ const jsonLd = [
     <script is:inline>
       (function () {
         const links = Array.from(document.querySelectorAll('[data-toc-link]'));
-        if (!links.length || !('IntersectionObserver' in window)) return;
-        const targets = links
-          .map(link => document.getElementById(link.getAttribute('data-toc-link') || ''))
-          .filter(Boolean);
-
-        const setActive = (id) => {
+        const targets = links.map(link => document.getElementById(link.dataset.tocLink)).filter(Boolean);
+        let current;
+        function update() {
+          const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+          const heading = atEnd ? targets.at(-1) : targets.findLast(el => el.getBoundingClientRect().top <= 112);
+          if (heading === current) return;
+          current = heading;
           links.forEach(link => {
-            link.classList.toggle('is-active', link.getAttribute('data-toc-link') === id);
+            const active = link.dataset.tocLink === heading?.id;
+            link.classList.toggle('is-active', active);
+            if (active) link.setAttribute('aria-current', 'location');
+            else link.removeAttribute('aria-current');
           });
-        };
-
-        const observer = new IntersectionObserver(
-          (entries) => {
-            const visible = entries.find(entry => entry.isIntersecting);
-            if (visible && visible.target.id) setActive(visible.target.id);
-          },
-          { rootMargin: '-80px 0px -70% 0px', threshold: 0 }
-        );
-
-        targets.forEach(el => observer.observe(el));
+        }
+        window.addEventListener('scroll', update, { passive: true });
+        window.addEventListener('resize', update);
+        window.addEventListener('load', update);
+        update();
       })();
     </script>
   )}

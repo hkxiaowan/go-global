@@ -1,0 +1,50 @@
+---
+import { Image } from 'astro:assets';
+import { blogHref, type Post } from '../lib/blog';
+interface Props { posts: Post[]; mode?: 'home' | 'list' | 'links'; title?: string; }
+const { posts, mode = 'links', title } = Astro.props;
+---
+{posts.length > 0 && (
+  <section class:list={['columns', mode, {container: mode === 'home'}]}>
+    {title && <header><h2>{title}</h2><a href={blogHref}>查看全部 →</a></header>}
+    <div class="entries">
+      {posts.map(p => (
+        <a href={p.href} data-post-topic={p.topic.slug}>
+          <div>
+            {mode !== 'links' && <strong>{p.topic.title}</strong>}
+            <h3>{p.title}</h3>
+            {mode !== 'links' && <>
+              <p>{p.summary}</p>
+              <small><time datetime={p.updated}>{p.updated === p.date ? p.date : '更新于 ' + p.updated}</time> · {p.minutes} 分钟阅读</small>
+            </>}
+          </div>
+          {p.cover && mode !== 'links' ? <Image src={p.cover} alt="" width={264} /> : <span aria-hidden="true">→</span>}
+        </a>
+      ))}
+    </div>
+  </section>
+)}
+<style>
+  .columns { margin-block: 2.25rem 1rem; }
+  header, .entries a { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+  header { margin-bottom:1rem; }
+  header a, strong, span { color:var(--accent-text); font-size:.875rem; }
+  h2, h3 { margin:0; color:var(--text); line-height:1.45; }
+  h2 { font-size:1.25rem; }
+  .home h2 { font-size:clamp(1.3125rem, 3vw, 1.625rem); }
+  .entries { display:grid; }
+  .home .entries { grid-template-columns: repeat(auto-fit,minmax(min(100%, 370px),1fr)); gap:1rem; }
+  .entries a { border-top:1px solid var(--border); padding:1.6rem 0; }
+  .home .entries a { border:1px solid var(--border); border-radius:1rem; padding:clamp(1rem,2vw,1.5rem); background:var(--bg-elevated); }
+  .entries a:hover h3 { color:var(--accent-text); }
+  .home .entries a:hover { border-color:var(--accent-text); }
+  h3 { text-wrap:balance; font-size:1.22rem; margin-top:.4rem; overflow-wrap:anywhere; }
+  .list h3 { font-size:clamp(1.2rem, 3vw, 1.5rem); }
+  p { color:var(--text-secondary); margin:.5rem 0 .8rem; line-height:1.75; font-size:.95rem; }
+  small { color:var(--text-muted); }
+  img { width:23%; max-width:150px; aspect-ratio:4/3; height:auto; object-fit:cover; border-radius:.6rem; }
+  .links .entries a { padding:.85rem 0; }
+  .links h3 { font-size:1rem; font-weight:500; margin:0; }
+  .entries [hidden] { display:none; }
+  @media(max-width:540px){.entries img {display:none;} }
+</style>

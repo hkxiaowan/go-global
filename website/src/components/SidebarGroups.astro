@@ -1,0 +1,30 @@
+---
+interface Props {
+  groups: Array<{
+    topic: { title: string; href: string };
+    items: Array<{ label: string; href: string }>;
+  }>;
+  currentPath: string;
+}
+const { groups, currentPath } = Astro.props;
+---
+{groups.map(({ topic, items }) => (
+  <details class="sidebar-group" open={currentPath === topic.href || items.some(item => item.href === currentPath)}>
+    <summary>
+      <a class="sidebar-group-title" href={topic.href} aria-current={currentPath === topic.href ? 'page' : undefined}>
+        {topic.title}
+      </a>
+      <span class="sidebar-toggle" title={'展开或收起' + topic.title}>
+        <span class="tabular-nums">{items.length}</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="m9 6 6 6-6 6" />
+        </svg>
+      </span>
+    </summary>
+    <ul class="sidebar-list">
+      {items.map(item => (
+        <li><a class="sidebar-link" href={item.href} aria-current={currentPath === item.href ? 'page' : undefined}>{item.label}</a></li>
+      ))}
+    </ul>
+  </details>
+))}
