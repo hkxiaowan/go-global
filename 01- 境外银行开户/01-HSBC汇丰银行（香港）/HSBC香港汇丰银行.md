@@ -3,14 +3,15 @@ title: 汇丰银行开户
 seoTitle: 汇丰香港开户攻略：HSBC One 与卓越理财｜跨境小万
 slug: hsbc
 description: 比较汇丰 One 和卓越理财的开户方式与材料要求，按步骤查看 HSBC HK App 申请、赴港激活、银行卡申领和转账设置。
+updatedAt: 2026-12-15
 accountOpening:
   highlights:
-    - 汇丰 One 线上开户
+    - APP在线开户
     - 内地见证
     - 通过率高
   requirements:
     - HSBC One：人在内地提交资料预审，通过后 90 天内到港激活。最低1万港币余额要求。
-    - 卓越理财 VIP 账户：内地见证，需存入 50 万元人民币。
+    - 卓越理财 VIP 账户：内地见证开户，需存入 50 万元人民币。
 ---
 
 # 最新香港汇丰银行开户攻略

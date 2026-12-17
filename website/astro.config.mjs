@@ -12,6 +12,10 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [cloudflareRedirects(base, site)],
   devToolbar: { enabled: false },
+  image: {
+    layout: 'constrained',
+    responsiveStyles: true,
+  },
   markdown: {
     processor: satteri({ mdastPlugins: [markdownLinks(base)] }),
   },

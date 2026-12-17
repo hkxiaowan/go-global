@@ -18,7 +18,7 @@ const { posts, mode = 'links', title } = Astro.props;
               <small><time datetime={p.updated}>{p.updated === p.date ? p.date : '更新于 ' + p.updated}</time> · {p.minutes} 分钟阅读</small>
             </>}
           </div>
-          {p.cover && mode !== 'links' ? <Image src={p.cover} alt="" width={264} /> : <span aria-hidden="true">→</span>}
+          {p.cover && mode !== 'links' ? <Image src={p.cover} alt="" width={264} loading="lazy" decoding="async" /> : <span aria-hidden="true">→</span>}
         </a>
       ))}
     </div>

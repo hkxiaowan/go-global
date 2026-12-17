@@ -1907,12 +1907,24 @@ html.dark .icon-moon { display: none; }
 
 .prose img {
   display: block;
+  max-width: 100%;
+  height: auto;
   margin: 1.25rem auto;
   border-radius: 0.75rem;
   border: 1px solid var(--border);
   background: var(--bg-subtle);
   cursor: zoom-in;
   transition: transform 0.16s ease, box-shadow 0.16s ease;
+}
+
+.prose > p:nth-child(n+12),
+.prose > ul:nth-child(n+12),
+.prose > ol:nth-child(n+12),
+.prose > blockquote:nth-child(n+12),
+.prose > pre:nth-child(n+12),
+.prose > table:nth-child(n+12) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 240px;
 }
 
 .prose img:hover {
