@@ -3,11 +3,11 @@
   "authorName": "小万",
   "tagline": "境外银行卡与美股券商开户指南",
   "description": "跨境小万整理境外银行与港美股券商开户攻略，提供办理方式、所需材料和费用对比，以及跨境汇款、外汇管理与 CRS 专题。",
-  "lastVerified": "2026-12-11",
+  "lastVerified": "2026-12-18",
   "lastVerifiedLabel": "2026年12月实测整理",
   "logoUrl": "brand/logo.png",
   "faviconUrl": "brand/favicon.png",
-  "ogImageUrl": "",
+  "ogImageUrl": "brand/og-default.jpg",
   "wechatId": "hkxiaowan",
   "wechatQrUrl": "brand/wechat-qr.webp",
   "wechatChecklist": [

@@ -144,7 +144,7 @@
         "zero-fee"
       ],
       "modalTitle": "获取「众安银行 ZA Bank」开户材料清单",
-      "articleSlug": "za-bank",
+      "articleSlug": "za",
       "feeType": "free"
     },
     {
@@ -190,7 +190,7 @@
         "mainland"
       ],
       "modalTitle": "获取「渣打银行（香港）」优先理财清单",
-      "articleSlug": "sc-hk",
+      "articleSlug": "sc",
       "feeType": "conditional"
     },
     {
@@ -235,7 +235,7 @@
         "zero-fee"
       ],
       "modalTitle": "获取「澳门蚂蚁银行」开户材料清单",
-      "articleSlug": "ant-macau",
+      "articleSlug": "ant",
       "feeType": "free"
     }
   ],
@@ -369,7 +369,7 @@
     {
       "id": "09a9badd-e532-4bfd-91aa-14ec4e038653",
       "name": "必备证券",
-      "articleMatch": "02- 港美股券商账户/10-美国-盈透证券 IBKR/盈透证券 IBKR 开户.md",
+      "articleMatch": "",
       "metricMain": "美资券商、无 CRS 交换",
       "metricSub": "",
       "statusText": "国内可申请",
@@ -381,7 +381,8 @@
       "modalTitle": "",
       "logo": "logos/a63d259ef2a27c4231377b769a4fba58ec57c3ad7c71c6287c4eb4bb6a1a63fe.png",
       "enName": "BBAE",
-      "articleSlug": "ibkr"
+      "articleSlug": "",
+      "hidden": true
     }
   ],
   "scenarios": [

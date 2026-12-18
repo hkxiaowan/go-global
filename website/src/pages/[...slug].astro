@@ -67,8 +67,22 @@ const seoDescription = article.entry.data.description?.trim()
   || post?.summary || (topic ? `${topic.title}实测攻略：${article.title}` : article.title);
 const opening = article.entry.data.accountOpening;
 const hasOpeningCard = Boolean(
-  opening && ((opening.highlights?.length ?? 0) > 0 || (opening.requirements?.length ?? 0) > 0),
+  opening && (
+    (opening.highlights?.length ?? 0) > 0 ||
+    (opening.requirements?.length ?? 0) > 0 ||
+    opening.entity ||
+    opening.region ||
+    opening.audience ||
+    opening.method ||
+    opening.minDeposit ||
+    opening.fee ||
+    opening.status
+  ),
 );
+const verifiedMethod = article.entry.data.verifiedMethod?.trim();
+const officialUrl = article.entry.data.officialUrl?.trim();
+const officialName = article.entry.data.officialName?.trim();
+const pageOgImage = article.entry.data.ogImage?.trim() || post?.cover?.src;
 
 const siteOrigin = Astro.site ? Astro.site.origin : 'https://xiaowan.hk';
 const articleAbsUrl = new URL(article.href, siteOrigin).toString();
@@ -103,6 +117,7 @@ const jsonLd = [
   description={seoDescription}
   activeNav={activeNav}
   ogType="article"
+  ogImage={pageOgImage}
   jsonLd={jsonLd}
   bankLinks={bankLinks}
   brokerLinks={brokerLinks}
@@ -145,7 +160,13 @@ const jsonLd = [
         <div class="doc-meta-row tabular-nums">
           <span>作者：{authorName}</span>
           <span aria-hidden="true">·</span>
-          <span>更新于 <time datetime={lastModified.iso}>{lastModified.date}</time></span>
+          <span>最近核验 <time datetime={lastModified.iso}>{lastModified.date}</time></span>
+          {verifiedMethod && (
+            <>
+              <span aria-hidden="true">·</span>
+              <span>{verifiedMethod}</span>
+            </>
+          )}
         </div>
       </header>
 
@@ -174,7 +195,21 @@ const jsonLd = [
       )}
 
       {hasOpeningCard && opening && (
-        <AccountOpeningCard highlights={opening.highlights} requirements={opening.requirements ?? []} />
+        <AccountOpeningCard
+          highlights={opening.highlights}
+          requirements={opening.requirements ?? []}
+          entity={opening.entity}
+          region={opening.region}
+          audience={opening.audience}
+          method={opening.method}
+          minDeposit={opening.minDeposit}
+          fee={opening.fee}
+          status={opening.status}
+          verifiedDate={lastModified.date}
+          verifiedMethod={verifiedMethod}
+          officialUrl={officialUrl}
+          officialName={officialName}
+        />
       )}
 
       <div class="prose">

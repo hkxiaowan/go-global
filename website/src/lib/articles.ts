@@ -1,6 +1,6 @@
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import { basename } from 'node:path';
-import { getFileLastModified } from './git-dates';
+import { resolveArticleLastModified } from './git-dates';
 import { articleSlug, articleURL, isPublic, pageDirectory, previewablePage } from './publishing.mjs';
 
 export async function articles(includePages = false, preview = false) {
@@ -21,7 +21,7 @@ export async function articles(includePages = false, preview = false) {
     if (slugs.has(slug)) throw new Error('重复的文章 URL：' + slug);
     slugs.add(slug);
     const rendered = await render(entry);
-    const lastModified = getFileLastModified(entry.id);
+    const lastModified = resolveArticleLastModified(entry.id, entry.data.updatedAt);
     return {
       entry,
       slug,

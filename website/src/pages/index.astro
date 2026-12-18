@@ -66,7 +66,16 @@ const comparisons = [
 const subtitle = homeContent.hero.countLine.replaceAll('{银行数量}', String(resolvedBanks.length)).replaceAll('{券商数量}', String(resolvedBrokers.length));
 const siteTitle = homeContent.seo.title || `${siteMeta.brand} — ${siteMeta.tagline}`;
 const description = homeContent.seo.description || siteMeta.description;
-const [year, month] = siteMeta.lastVerified.split('-');
+const latestArticleDate = allArticles
+  .map(a => a.lastModified.date)
+  .filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d))
+  .sort()
+  .at(-1) || '';
+const effectiveLastVerified = [siteMeta.lastVerified, latestArticleDate]
+  .filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d))
+  .sort()
+  .at(-1) || siteMeta.lastVerified;
+const [year, month] = effectiveLastVerified.split('-');
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
@@ -85,7 +94,7 @@ const jsonLd = {
       name: siteTitle,
       description,
       inLanguage: 'zh-CN',
-      dateModified: siteMeta.lastVerified,
+      dateModified: effectiveLastVerified,
     },
     {
       '@type': 'FAQPage',
@@ -115,7 +124,7 @@ const jsonLd = {
   <section class="container home-intro">
     <div>
       <div class="home-meta">
-        <strong>●　{homeContent.hero.byline}</strong>　 /　<time datetime={siteMeta.lastVerified}>{year} 年 {Number(month)} 月更新</time>
+        <strong>●　{homeContent.hero.byline}</strong>　 /　<time datetime={effectiveLastVerified}>{year} 年 {Number(month)} 月核验</time>
       </div>
       <h1>{homeContent.hero.title.split('\n').map(part => <span>{part}</span>)}</h1>
       <p>{subtitle && <>{subtitle}<br /></>}{homeContent.hero.subtitle}</p>
@@ -147,7 +156,7 @@ const jsonLd = {
   <section id="matrix" class="container">
     <div class="home-heading">
       <h2>机构开户条件对比</h2>
-      <small>资料整理于 <time datetime={siteMeta.lastVerified}>{siteMeta.lastVerified}</time></small>
+      <small>资料核验于 <time datetime={effectiveLastVerified}>{effectiveLastVerified}</time></small>
     </div>
     <div class="home-tabs" role="tablist" aria-label="机构类型">
       {comparisons.map(({ key, label, rows }) => (

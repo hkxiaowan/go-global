@@ -13,6 +13,7 @@ interface Props {
   description?: string;
   activeNav?: 'home' | 'banking' | 'brokers' | 'transfers' | 'compliance' | 'tools' | 'blog' | 'guide';
   ogType?: 'website' | 'article';
+  ogImage?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
   bankLinks?: FooterLink[];
   brokerLinks?: FooterLink[];
@@ -23,6 +24,7 @@ const {
   description = siteMeta.description,
   activeNav,
   ogType = 'website',
+  ogImage,
   jsonLd,
   bankLinks = [],
   brokerLinks = [],
@@ -51,7 +53,8 @@ function resolvePublicAsset(raw: string): string {
 
 const logoSrc = resolvePublicAsset(siteMeta.logoUrl);
 const faviconSrc = resolvePublicAsset(siteMeta.faviconUrl || 'favicon.svg');
-const ogImageSrc = resolvePublicAsset(siteMeta.ogImageUrl || siteMeta.logoUrl);
+const ogImageSrc = resolvePublicAsset(ogImage || siteMeta.ogImageUrl || siteMeta.logoUrl);
+const aboutHref = siteURL(base, 'about/');
 const qrSrc = resolvePublicAsset(siteMeta.wechatQrUrl);
 const siteOrigin = Astro.site ? Astro.site.origin : 'https://xiaowan.hk';
 const canonicalUrl = new URL(isHome ? homeHref : Astro.url.pathname, siteOrigin).toString();
@@ -102,7 +105,17 @@ const checklist = siteMeta.wechatChecklist.length
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:locale" content="zh_CN" />
-    {absoluteOgImage && <meta property="og:image" content={absoluteOgImage} />}
+    {absoluteOgImage && (
+      <>
+        <meta property="og:image" content={absoluteOgImage} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta name="twitter:title" content={title} />
+        <meta name="twitter:description" content={description} />
+        <meta name="twitter:image" content={absoluteOgImage} />
+      </>
+    )}
     <link rel="icon" href={faviconSrc} />
     {jsonLdList.map((schema) => (
       <script type="application/ld+json" set:html={JSON.stringify(schema).replaceAll('<', '\\u003c')} />
@@ -273,6 +286,7 @@ const checklist = siteMeta.wechatChecklist.length
               <li><a href={transfersHref}>跨境汇款攻略</a></li>
               <li><a href={complianceHref}>跨境合规与 CRS</a></li>
               <li><a href={guideHref}>完整入门导读</a></li>
+              <li><a href={aboutHref}>关于与核验披露</a></li>
               <li><a href={resolveNavHref('#faq')}>常见问题 FAQ</a></li>
               <li>
                 <button type="button" data-open-wechat="1对1 开户咨询与材料清单">

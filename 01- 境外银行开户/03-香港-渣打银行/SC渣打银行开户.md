@@ -3,8 +3,20 @@ title: 渣打银行开户
 seoTitle: 渣打香港开户攻略：优先理财与内地见证｜跨境小万
 slug: sc
 description: 渣打香港优先理财开户实测：赴港柜台与内地见证两种方式对比、50 万资产门槛、管理费与降级攻略。
-updatedAt: 2026-12-17
+updatedAt: 2026-12-18
+verifiedMethod: 本人实测与官方资料核对
+officialUrl: https://www.sc.com/hk/zh/priority/
+officialName: 渣打香港优先理财官网
+aliases:
+  - /sc-hk/
 accountOpening:
+  entity: 渣打银行（香港）有限公司（Standard Chartered HK）
+  region: 中国香港（HKMA 监管 · 参与 CRS）
+  audience: 满足 ¥500,000 资产门槛的内地居民或持海外税号申请人
+  method: 香港分行预约开户 / 内地渣打中国见证开户（可开香港或新加坡）
+  minDeposit: 内地见证 ¥500,000；香港优先理财 6 个月后要求 HK$1,000,000
+  fee: 前半年豁免；未达标 HK$900/季（满半年可申请降级 Easy Banking 免管理费）
+  status: 正常受理（仅限优先理财 VIP 通道）
   highlights:
     - 纯外资银行
     - 支持内地见证开户
@@ -20,7 +32,7 @@ accountOpening:
 
 渣打银行香港和汇丰、中银香港一起，是港币的三大发钞行。
 
-![image.png](images/img-20261213022116-03de06.webp)
+![渣打银行香港品牌标识](images/img-20261213022116-03de06.webp)
 
 ## 渣打银行账户优势
 
@@ -64,7 +76,7 @@ accountOpening:
 
 ### 2. 内地分行见证开户
 
-如果暂时不方便出境，可以考虑通过渣打中国远程见证，远程开立香港渣打或者新加坡渣打等地账户。这种方式的基本流程是：
+如果暂时不方便出境，可以考虑通过渣打中国远程见证（详见[内地见证开户指南](/blog/remote-banking/)），远程开立香港渣打或者新加坡渣打等地账户。这种方式的基本流程是：
 
 1. 本人持身份证按预约时间前往渣打内地分行，先开立渣打中国账户；
 2. 向内地账户存入 50 万人民币或等值外币，达到渣打中国优先理财的要求；

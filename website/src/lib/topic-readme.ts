@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseFrontmatter } from '@astrojs/internal-helpers/frontmatter';
 import { siteURL } from './publishing.mjs';
-import { getFileLastModified, resolveRepoRoot, type FileLastModified } from './git-dates';
+import { resolveArticleLastModified, resolveRepoRoot, type FileLastModified } from './git-dates';
 
 export interface TopicInfoCard {
   heading: string;
@@ -51,6 +51,20 @@ function renderInlineMarkdown(raw: string, base: string): string {
     .replace(/`([^`]+)`/g, '<code>$1</code>');
 }
 
+function splitTableRow(raw: string): string[] {
+  return raw
+    .trim()
+    .replace(/^\|/, '')
+    .replace(/\|$/, '')
+    .split('|')
+    .map((cell) => cell.trim());
+}
+
+function isTableSeparator(raw: string): boolean {
+  const cells = splitTableRow(raw);
+  return cells.length > 0 && cells.every((c) => /^:?-{3,}:?$/.test(c));
+}
+
 function parseCardBody(lines: string[], base: string): { html: string; notes: string[] } {
   const parts: string[] = [];
   const notes: string[] = [];
@@ -67,6 +81,20 @@ function parseCardBody(lines: string[], base: string): { html: string; notes: st
       const noteText = line.replace(/^>\s?/, '').trim();
       if (noteText) notes.push(renderInlineMarkdown(noteText, base));
       i++;
+      continue;
+    }
+
+    if (line.includes('|') && i + 1 < lines.length && isTableSeparator(lines[i + 1])) {
+      const headers = splitTableRow(line);
+      i += 2;
+      const rows: string[][] = [];
+      while (i < lines.length && lines[i].trim().includes('|')) {
+        rows.push(splitTableRow(lines[i]));
+        i++;
+      }
+      const thead = `<thead><tr>${headers.map((h) => `<th scope="col">${renderInlineMarkdown(h, base)}</th>`).join('')}</tr></thead>`;
+      const tbody = `<tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${renderInlineMarkdown(c, base)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+      parts.push(`<div class="table-scroll"><table class="topic-table">${thead}${tbody}</table></div>`);
       continue;
     }
 
@@ -104,7 +132,6 @@ export function readTopicReadme(
 ): TopicReadmeData {
   const relPath = `${directory}/README.md`;
   const fullPath = join(resolveRepoRoot(), relPath);
-  const lastModified = getFileLastModified(relPath);
 
   if (!existsSync(fullPath)) {
     return {
@@ -113,12 +140,13 @@ export function readTopicReadme(
       ctaTitle: '不确定该先开哪一家？',
       ctaText: '返回首页对比门槛与费率，或获取开户材料核对清单。',
       cards: [],
-      lastModified,
+      lastModified: resolveArticleLastModified(relPath),
     };
   }
 
   const raw = readFileSync(fullPath, 'utf8').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
   const { frontmatter } = parseFrontmatter(raw);
+  const lastModified = resolveArticleLastModified(relPath, frontmatter.updatedAt);
   const content = raw.replace(/^---[ \t]*\n[\s\S]*?\n---[ \t]*(?:\n|$)/, '');
   const title = typeof frontmatter.title === 'string' && frontmatter.title.trim()
     ? frontmatter.title.trim()

@@ -1,4 +1,6 @@
 ---
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import ColumnList from '../components/ColumnList.astro';
 import { columns } from '../lib/blog';
 import SiteLayout from '../layouts/SiteLayout.astro';
@@ -6,8 +8,9 @@ import SiteSidebar from '../components/SiteSidebar.astro';
 import { articles } from '../lib/articles';
 import { topics } from '../lib/topics';
 import { readTopicReadme } from '../lib/topic-readme';
+import { resolveRepoRoot } from '../lib/git-dates';
 import { siteURL } from '../lib/publishing.mjs';
-import { siteMeta } from '../data/site-data';
+import { siteMeta, bankMatrix, brokerMatrix, type MatrixItem } from '../data/site-data';
 
 export async function getStaticPaths() {
   const allEntries = await articles();
@@ -39,6 +42,51 @@ const authorName = siteMeta.authorName?.trim() || '小万';
 const isBanking = topic.slug === 'banking';
 const isBrokers = topic.slug === 'brokers';
 
+function institutionLogo(path?: string) {
+  if (!path || !/^logos\/[a-zA-Z0-9_-]+\.(?:webp|png|jpe?g|svg|gif)$/.test(path)) return '';
+  const asset = join(resolveRepoRoot(), 'website/public', path);
+  return existsSync(asset) ? siteURL(base, path) : '';
+}
+
+function resolveMatrixHref(item: MatrixItem, fallbackSlug: string) {
+  const matched = allEntries.find(a =>
+    item.articleSlug ? a.slug === item.articleSlug : item.articleMatch && a.entry.id.includes(item.articleMatch),
+  );
+  return matched?.href ?? siteURL(base, `${fallbackSlug}/`);
+}
+
+const comparisonConfig = isBanking
+  ? {
+      title: '境外银行开户条件横向对比',
+      columns: ['办理方式', '资金门槛', '费用 / 条件'],
+      rows: bankMatrix.map(item => ({
+        ...item,
+        logoSrc: institutionLogo(item.logo),
+        href: resolveMatrixHref(item, 'banking'),
+      })),
+    }
+  : isBrokers
+    ? {
+        title: '港美股持牌券商开户条件对比',
+        columns: ['申请条件', '交易特点', '补充说明'],
+        rows: brokerMatrix.map(item => ({
+          ...item,
+          logoSrc: institutionLogo(item.logo),
+          href: resolveMatrixHref(item, 'brokers'),
+        })),
+      }
+    : null;
+
+const latestChildDate = entries
+  .map(e => e.lastModified.date)
+  .filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d))
+  .sort()
+  .at(-1) || '';
+const effectiveDate = [topicDoc.lastModified.date, latestChildDate]
+  .filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d))
+  .sort()
+  .at(-1) || topicDoc.lastModified.date;
+
 const regionMatchers = [
   { title: '香港', match: /香港/ },
   { title: '新加坡', match: /新加坡/ },
@@ -60,12 +108,34 @@ const groupedEntries = isBanking || isBrokers
   : [{ title: '全部指南', articles: entries }];
 
 const activeNav = topic.slug as 'banking' | 'brokers' | 'transfers' | 'compliance' | 'tools';
+const siteOrigin = Astro.site ? Astro.site.origin : 'https://xiaowan.hk';
+const topicAbsUrl = new URL(topic.href, siteOrigin).toString();
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: topicDoc.title,
+    description: topicDoc.summary,
+    url: topicAbsUrl,
+    dateModified: effectiveDate,
+    inLanguage: 'zh-CN',
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: '首页', item: new URL(homeHref, siteOrigin).toString() },
+      { '@type': 'ListItem', position: 2, name: topicDoc.title, item: topicAbsUrl },
+    ],
+  },
+];
 ---
 
 <SiteLayout
   title={topicDoc.seoTitle || `${topicDoc.title} — ${siteMeta.brand}`}
   description={topicDoc.summary}
   activeNav={activeNav}
+  jsonLd={jsonLd}
   bankLinks={bankLinks}
   brokerLinks={brokerLinks}
 >
@@ -84,12 +154,59 @@ const activeNav = topic.slug as 'banking' | 'brokers' | 'transfers' | 'complianc
         <div class="doc-meta-row tabular-nums">
           <span>作者：{authorName}</span>
           <span aria-hidden="true">·</span>
-          <span>更新于 <time datetime={topicDoc.lastModified.iso}>{topicDoc.lastModified.date}</time></span>
+          <span>最近核验 <time datetime={effectiveDate}>{effectiveDate}</time></span>
         </div>
       </header>
 
+      {comparisonConfig && comparisonConfig.rows.length > 0 && (
+        <section class="topic-matrix-section" aria-label={comparisonConfig.title}>
+          <div class="topic-matrix-head">
+            <h2>{comparisonConfig.title}</h2>
+            <span class="tabular-nums">共 {comparisonConfig.rows.length} 家机构</span>
+          </div>
+          <div class="table-card topic-matrix-card">
+            <div class="table-scroll">
+              <table class="matrix-table topic-comparison-table">
+                <caption class="sr-only">{comparisonConfig.title}</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">机构名称</th>
+                    {comparisonConfig.columns.map(col => <th scope="col">{col}</th>)}
+                    <th scope="col">攻略</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {comparisonConfig.rows.map(item => (
+                    <tr>
+                      <td>
+                        <a class="home-name" href={item.href}>
+                          <span class:list={['institution-mark', { 'has-logo': item.logoSrc }]} aria-hidden="true">
+                            {item.logoSrc
+                              ? <img src={item.logoSrc} alt="" width="28" height="28" loading="lazy" />
+                              : item.abbr || (item.enName || item.name).slice(0, 2)}
+                          </span>
+                          <span>{item.name.replace(/ [A-Za-z ]+/, '')}<small>{item.enName}</small></span>
+                        </a>
+                      </td>
+                      <td>{item.statusText}</td>
+                      <td>{item.metricMain}</td>
+                      <td>
+                        <span class:list={['badge', { 'fee-free': item.tags.includes('zero-fee') }]}>{item.metricSub}</span>
+                      </td>
+                      <td>
+                        <a class="text-link text-link-accent" href={item.href} aria-label={`查看${item.name}攻略`}>查看攻略 →</a>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      )}
+
       {topicDoc.cards.map((card, index) => (
-        <section class="info-box" style={index === 0 ? 'margin-top: 0;' : undefined}>
+        <section class="info-box" style={index === 0 && !comparisonConfig ? 'margin-top: 0;' : undefined}>
           <h2>{card.heading}</h2>
           {card.html && <Fragment set:html={card.html} />}
           {card.notes.map((noteHtml) => (

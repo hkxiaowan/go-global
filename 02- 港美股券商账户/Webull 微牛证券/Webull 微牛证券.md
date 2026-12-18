@@ -3,7 +3,24 @@ title: Webull 微牛证券
 seoTitle: Webull 微牛证券开户指南：大陆用户开户条件、交易费用与安全性
 slug: webull
 description: Webull 微牛证券大陆用户可以开户吗？详解香港账户开户条件、所需证件、银行入金认证及图文开户流程，介绍港美股零佣金、零平台费政策、期权收费与账户安全保障，并对比富途和长桥证券的交易费用。
-updatedAt: 2026-12-13
+updatedAt: 2026-12-18
+verifiedMethod: 官方资料核对
+officialUrl: https://www.webull.hk/
+officialName: Webull 微牛证券（香港）官网
+accountOpening:
+  entity: 微牛证券有限公司（Webull Securities Limited · 香港主体）
+  region: 中国香港（SFC 持牌 BNG700 · 参与 CRS）
+  audience: 香港居民（含香港非永久居民）及符合要求之境外身份持有人
+  method: 邀请链接注册 + Webull App 线上提交证件与香港银行认证
+  minDeposit: 同名香港银行账户转账不少于 HK$10,000 完成认证
+  fee: 港股与美股 0 佣金、0 平台费；美股期权 US$0.20/张（最低 US$1）
+  status: 附条件开放（仅持中国大陆身份证暂不支持直接申请香港账户）
+  highlights:
+    - 港美股 0 佣金 0 平台费
+    - 需香港/境外身份
+  requirements:
+    - 仅持内地居民身份证暂无法直接申请 Webull 香港账户。
+    - 香港非永久居民需提供香港身份证 + 第二证件，并从同名香港银行账户入金不少于 HK$10,000 认证。
 ---
 
 # Webull 微牛证券，美股交易 0 佣金和 0 平台费
@@ -25,7 +42,7 @@ updatedAt: 2026-12-13
 - 美股期权 US$ 0.2 / 张，最低 US$1；
 - 转仓至 Webull 最高 HK$2,500 费用报销。
 
-![image.png](images/img-20261213085632-79a4e1.webp)
+![Webull 微牛证券香港账户零佣金零平台费特点概览](images/img-20261213085632-79a4e1.webp)
 
 ## Webull 微牛证券安全吗？
 
@@ -41,20 +58,20 @@ Webull 香港主体为微牛证券有限公司，为香港证券及期货事务�
 
 Webull 微牛证券开户邀请链接：https://www.webull.hk/k/kuajingxiaowan
 
-![image.png](images/img-20261213090138-f52477.webp)
+![Webull 微牛证券官方开户注册页面](images/img-20261213090138-f52477.webp)
 
 ### 1. 注册并登录
 
 先通过以上邀请链接完成手机注册，然后再从[微牛官方应用下载页](https://www.webull.hk/introduce)获取 最新的App，然后再使用同一个手机号码登录APP。
 
-- 苹果手机： 美区或者港区Appstore 搜索 【Webull】即可下载微牛证券 App，港区 Appstore 需要对应的港区 Apple ID，具体参考 ：苹果 apple ID 注册和切换 Appstore 应用市场方法
+- 苹果手机：美区或者港区 App Store 搜索 【Webull】即可下载微牛证券 App，切换海外 App Store 可参考：[美区 Apple ID 注册与 App Store 切换指南](/appleid/)
 - 安卓手机：请访问以上官网下载，官网下载地址：https://www.webull.hk/introduce
 
 ### 2. 选择居民身份
 
 根据实际身份选择类别，香港非永久居民需选对应选项。
 
-![image.png](images/img-20261213090354-f415b9.png)
+![Webull 开户选择居民身份类别界面](images/img-20261213090354-f415b9.png)
 
 
 
@@ -68,19 +85,19 @@ Webull 微牛证券开户邀请链接：https://www.webull.hk/k/kuajingxiaowan
 
 填写实际住址，核对楼层、单位等细节与证明文件是否一致。
 
-![image.png](images/img-20261213090526-f7a789.png)
+![Webull 开户填写居住地址信息界面](images/img-20261213090526-f7a789.png)
 ### 填写个人资料
 
 申报就业、财务、税务情况，以及投资目标和风险承受能力。
 
-![image.png](images/img-20261213090602-fc1d84.png)
+![Webull 开户申报就业、财务与税务资料界面](images/img-20261213090602-fc1d84.png)
 
 
 ### 6. 选择账户
 
 现金账户使用自有资金交易。申请融资或期权权限可能需要额外评估。
 
-![image.png](images/img-20261213090646-037483.png)
+![Webull 选择现金或融资证券账户界面](images/img-20261213090646-037483.png)
 
 
 
@@ -89,7 +106,7 @@ Webull 微牛证券开户邀请链接：https://www.webull.hk/k/kuajingxiaowan
 完成资料填写后，按照微牛App显示的指引，从本人同名香港银行账户转账至少 1w 港币至微牛账户。
 
 
-![image.png](images/img-20261213090743-57e830.png)
+![Webull 香港银行转账 1 万港币认证指引界面](images/img-20261213090743-57e830.png)
 
 
 
@@ -127,4 +144,4 @@ Webull微牛不收佣金、不收平台费，那它靠什么赚钱？
 
 需要注意的是，0 佣金、0 平台费并不代表所有交易成本都是 0。例如港股印花税、交易所及监管机构收取的费用等第三方费用，仍可能需要正常缴纳。
 
-建议重点覆盖「微牛证券开户」「大陆用户开户条件」「港美股交易费用」「微牛证券安全吗」等搜索需求。
+延伸阅读：[港美股券商汇总](/brokers/) ｜ [香港 5 家港美股券商交易费用对比](/blog/broker-fees/)

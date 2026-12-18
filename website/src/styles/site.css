@@ -2567,3 +2567,77 @@ html.dark .prose blockquote.callout-note .callout-title {
 .home-quiz-footer {
   margin-top: 1rem;
 }
+
+/* 专题页横向机构对比表与说明表 */
+.topic-matrix-section {
+  margin: 0 0 1.75rem;
+}
+
+.topic-matrix-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.65rem;
+}
+
+.topic-matrix-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 650;
+  color: var(--text);
+}
+
+.topic-matrix-head span {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.topic-matrix-card {
+  margin-top: 0;
+}
+
+.topic-comparison-table {
+  min-width: 680px;
+}
+
+.topic-comparison-table :is(th, td) {
+  vertical-align: middle;
+}
+
+.topic-comparison-table :is(th, td):last-child {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.topic-comparison-table .badge {
+  white-space: normal;
+}
+
+.topic-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0 0.9rem;
+  font-size: 0.86rem;
+  min-width: 520px;
+}
+
+.topic-table th,
+.topic-table td {
+  padding: 0.65rem 0.8rem;
+  border-bottom: 1px solid var(--border-subtle);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.topic-table thead th {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background: var(--bg-table-head);
+  border-bottom-color: var(--border);
+}
+
+.topic-table tbody tr:last-child td {
+  border-bottom: none;
+}

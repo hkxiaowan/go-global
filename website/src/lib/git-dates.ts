@@ -21,6 +21,28 @@ export interface FileLastModified {
 const SIX_MONTHS_MS = 180 * 24 * 60 * 60 * 1000;
 const cache = new Map<string, FileLastModified>();
 
+export function normalizeUpdatedAt(raw?: unknown): string {
+  if (raw instanceof Date && Number.isFinite(raw.getTime())) {
+    return raw.toISOString().slice(0, 10);
+  }
+  if (typeof raw === 'string') {
+    const match = /^(\d{4}-\d{2}-\d{2})/.exec(raw.trim());
+    if (match) return match[1];
+  }
+  return '';
+}
+
+export function resolveArticleLastModified(repoRelPath: string, updatedAt?: unknown): FileLastModified {
+  const explicit = normalizeUpdatedAt(updatedAt);
+  if (explicit) {
+    const parsedMs = Date.parse(`${explicit}T00:00:00.000Z`);
+    const safeIso = Number.isFinite(parsedMs) ? new Date(parsedMs).toISOString() : new Date().toISOString();
+    const isStale = Number.isFinite(parsedMs) ? Date.now() - parsedMs > SIX_MONTHS_MS : false;
+    return { date: explicit, iso: safeIso, isStale };
+  }
+  return getFileLastModified(repoRelPath);
+}
+
 /**
  * 读取仓库内文件最近一次 Git 提交时间；若文件尚未提交，回退到文件系统修改时间。
  */

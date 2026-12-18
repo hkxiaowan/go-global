@@ -2,9 +2,52 @@
 interface Props {
   highlights?: string[];
   requirements: string[];
+  entity?: string;
+  region?: string;
+  audience?: string;
+  method?: string;
+  minDeposit?: string;
+  fee?: string;
+  status?: string;
+  verifiedDate?: string;
+  verifiedMethod?: string;
+  officialUrl?: string;
+  officialName?: string;
 }
 
-const { highlights, requirements } = Astro.props;
+const {
+  highlights,
+  requirements,
+  entity,
+  region,
+  audience,
+  method,
+  minDeposit,
+  fee,
+  status,
+  verifiedDate,
+  verifiedMethod,
+  officialUrl,
+  officialName,
+} = Astro.props;
+
+const facts = [
+  { label: '机构主体', value: entity },
+  { label: '监管与地区', value: region },
+  { label: '适用人群', value: audience },
+  { label: '办理方式', value: method },
+  { label: '资金门槛', value: minDeposit },
+  { label: '主要费用', value: fee },
+  { label: '当前状态', value: status },
+  {
+    label: '最近核验',
+    value: verifiedDate
+      ? verifiedMethod
+        ? `${verifiedDate}（${verifiedMethod}）`
+        : verifiedDate
+      : undefined,
+  },
+].filter((item): item is { label: string; value: string } => Boolean(item.value && item.value.trim()));
 ---
 
 <aside class="opening-card" aria-label="开户条件速览">
@@ -18,12 +61,33 @@ const { highlights, requirements } = Astro.props;
       </div>
     )}
   </div>
+
+  {facts.length > 0 && (
+    <dl class="opening-facts">
+      {facts.map(fact => (
+        <div class="opening-fact-item">
+          <dt>{fact.label}</dt>
+          <dd>{fact.value}</dd>
+        </div>
+      ))}
+    </dl>
+  )}
+
   {requirements.length > 0 && (
     <div class="opening-body">
       <p class="opening-subtitle">内地身份开户基本要求</p>
       <ul>
         {requirements.map(req => <li>{req}</li>)}
       </ul>
+    </div>
+  )}
+
+  {officialUrl && (
+    <div class="opening-foot">
+      <span>官方入口：</span>
+      <a href={officialUrl} target="_blank" rel="noopener noreferrer">
+        {officialName?.trim() || officialUrl} ↗
+      </a>
     </div>
   )}
 </aside>
@@ -60,6 +124,39 @@ const { highlights, requirements } = Astro.props;
     gap: 0.4rem;
   }
 
+  .opening-facts {
+    margin: 0.95rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.7rem 1.25rem;
+    padding-bottom: 0.95rem;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+
+  .opening-facts:last-child {
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+
+  .opening-fact-item {
+    min-width: 0;
+  }
+
+  .opening-fact-item dt {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    margin: 0 0 0.15rem;
+  }
+
+  .opening-fact-item dd {
+    margin: 0;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--text);
+    overflow-wrap: anywhere;
+  }
+
   .opening-body {
     margin-top: 0.9rem;
   }
@@ -81,5 +178,29 @@ const { highlights, requirements } = Astro.props;
 
   li + li {
     margin-top: 0.3rem;
+  }
+
+  .opening-foot {
+    margin-top: 0.9rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--border-subtle);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    align-items: center;
+  }
+
+  .opening-foot a {
+    color: var(--accent-text);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  @media (max-width: 640px) {
+    .opening-facts {
+      grid-template-columns: 1fr;
+    }
   }
 </style>

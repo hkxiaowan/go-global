@@ -158,11 +158,21 @@ export function cloudflareRedirects(base, siteOrigin = 'https://xiaowan.hk') {
           } catch {}
         }
 
+        const latestArticleDate = llmsArticles
+          .map((item) => item.lastmod)
+          .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))
+          .sort()
+          .at(-1) || '';
+        const effectiveLastVerified = [lastVerified, latestArticleDate]
+          .filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d))
+          .sort()
+          .at(-1) || lastVerified;
+
         const llmsLines = [
           `# ${brand} — ${tagline}`,
           '',
           ...(description ? [`> ${description}`, ''] : []),
-          ...(lastVerified ? [`最近全站实测核验：${lastVerified}`, ''] : []),
+          ...(effectiveLastVerified ? [`最近全站实测核验：${effectiveLastVerified}`, ''] : []),
           '## 核心入口',
           `- [首页](${origin}${siteURL(base)})`,
           `- [小万专栏](${origin}${siteURL(base, 'blog/')})`,
