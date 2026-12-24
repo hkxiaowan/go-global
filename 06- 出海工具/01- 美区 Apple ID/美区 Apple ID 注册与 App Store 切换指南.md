@@ -1,8 +1,8 @@
 ---
 title: 美区 Apple ID 注册教程与 App Store 切换指南
-seoTitle: 美区 Apple ID 注册与登录教程｜不退出 iCloud 切换美区 App Store
+seoTitle: 美区 Apple ID 注册教程：不退 iCloud 切换美区 App Store 与礼品卡充值指南
 slug: appleid
-description: 如何注册美区 Apple ID？图文详解苹果官网注册、邮箱和手机号验证，以及 iPhone 不退出 iCloud 登录美区 App Store 的步骤。遇到「电话号码必须为 7 位数字」怎么办？附号码填写方法、首次下载设置及美区礼品卡兑换教程。
+description: 美区 Apple ID 完整图文教程：详解苹果官网注册美国地区 Apple 账户流程，教你在 iPhone 上不退出 iCloud 单独切换美区 App Store。附首次下载设置、电话号码 7 位数字报错解决方法，以及美区礼品卡购买与兑换充值步骤。
 summary: 美区 Apple ID 是国家或地区设为美国的 Apple 账户，可用于访问美国区 App Store。iPhone 用户可通过「媒体与购买项目」单独登录美区账户，无需退出原有 iCloud。本文介绍账户注册与验证、首次下载设置、电话号码填写、礼品卡兑换及切换回中国大陆区 App Store 的方法。
 updatedAt: 2026-12-12
 ---
