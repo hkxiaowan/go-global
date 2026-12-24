@@ -68,4 +68,4 @@ CRS 申报的是 12 万美元的出售收入，而不是实际赚到的 2 万美
 - OECD 自动交换金融账户信息（AEOI / CRS）专题：[oecd.org/en/topics/sub-issues/automatic-exchange-of-information.html](https://www.oecd.org/en/topics/sub-issues/automatic-exchange-of-information.html)
 - 香港税务局（IRD）自动交换财务账户资料：[ird.gov.hk/chs/tax/dta_aeoi.htm](https://www.ird.gov.hk/chs/tax/dta_aeoi.htm)
 - 国家税务总局（非居民金融账户涉税信息尽职调查与境外所得政策）：[chinatax.gov.cn](https://www.chinatax.gov.cn/)
-- 延伸阅读：[外汇基础知识](/fx-rules/) ｜ [境外银行开户专题](/banking/) ｜ [港美股券商专题](/brokers/)
+- 延伸阅读：[外汇基础知识](/waihui/) ｜ [境外银行开户专题](/banking/) ｜ [港美股券商专题](/brokers/)
