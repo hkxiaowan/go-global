@@ -1,7 +1,7 @@
 {
   "hero": {
     "title": "境外银行卡与\n港美股券商开户指南",
-    "subtitle": "选好机构，再按图文攻略准备材料。",
+    "subtitle": "",
     "step1": {
       "kicker": "STEP 01 · 银行账户",
       "badge": "暂无境外卡",
@@ -25,7 +25,7 @@
       "透明收费，无隐形费用"
     ],
     "byline": "小万实测整理",
-    "countLine": "对比境外主流银行和港美股券商的开户条件，"
+    "countLine": "境外主流银行和港美股券商的开户条件、开户资料要求"
   },
   "bankFilters": [
     {
@@ -556,7 +556,7 @@
       "items": [
         {
           "title": "外汇限制",
-          "target": "doc:fx-rules"
+          "target": "doc:waihui"
         },
         {
           "title": "CRS 共同申报准则",
