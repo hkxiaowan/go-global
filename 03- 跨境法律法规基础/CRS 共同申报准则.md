@@ -1,5 +1,5 @@
 ---
-title: CRS 共同申报准则
+title: CRS 共同申报准则 交换哪些信息？
 seoTitle: CRS 共同申报准则：参与地区与信息交换｜跨境小万
 slug: crs
 description: CRS 涉及哪些国家和地区？金融账户的哪些信息会被交换？从参与范围与交换内容了解共同申报准则。

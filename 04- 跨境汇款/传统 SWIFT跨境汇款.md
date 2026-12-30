@@ -1,5 +1,5 @@
 ---
-title: 跨境汇款 （SWIFT）
+title: 跨境汇款步骤 （SWIFT）
 seoTitle: SWIFT 跨境汇款操作指南：购汇与电汇｜跨境小万
 slug: swift
 description: 按购汇和银行电汇两个阶段了解传统 SWIFT 跨境汇款，查看汇款信息填写与收款账户资料核对步骤。
